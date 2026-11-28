@@ -54,7 +54,7 @@ export class Chain extends Entity {
 		}
 	}
 	displayGlow(canvasIO: CanvasIO) {
-		const position = this.tilePosition.add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, ChainData.END_OFFSET_Y);
+		const position = this.tilePosition.add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, ChainData.END_GLOW_OFFSET_Y);
 		GraphicsUtils.glowCircle(
 			position.x, position.y,
 			ChainData.END_GLOW_RADIUS, ChainData.END_GLOW_INTENSITY,
@@ -63,7 +63,7 @@ export class Chain extends Entity {
 
 
 		if(this.solidBelow()) {
-			const positionBelow = this.tilePosition.add(0, this.height).add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, -ChainData.END_OFFSET_Y);
+			const positionBelow = this.tilePosition.add(0, this.height).add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, -ChainData.END_GLOW_OFFSET_Y);
 			GraphicsUtils.glowCircle(
 				positionBelow.x, positionBelow.y,
 				ChainData.END_GLOW_RADIUS, ChainData.END_GLOW_INTENSITY,
