@@ -8,21 +8,25 @@ import { SlopeTile } from "./SlopeTile.mjs";
 import type { Tiles } from "../game-engine/world/Tiles.mjs";
 import { HashSet } from "../../utils-ts/modules/HashSet.mjs";
 import { ArrayUtils } from "../../utils-ts/modules/core-extensions/ArrayUtils.mjs";
+import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
+import { Tile } from "./Tile.mjs";
+import { SetUtils } from "../../utils-ts/modules/core-extensions/SetUtils.mjs";
 
 export class TileBlocks {
 	connections: Grid<Direction[]> = new Grid([]);
 
-	partition(tiles: Tiles, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
+	partition(tiles: Tiles, region: Rectangle | null, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
 		this.connections = new Grid([]);
-		this.partitionPositions(this.getSolidPositions(tiles), minSize, maxSize);
+		this.partitionPositions(this.getSolidPositions(tiles, region), minSize, maxSize);
 	}
 
-	partitionNewTiles(tiles: Tiles, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
-		this.partitionPositions(this.getSolidPositions(tiles).filter(position => !this.connections.has(position)), minSize, maxSize);
+	partitionNewTiles(tiles: Tiles, region: Rectangle | null, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
+		this.partitionPositions(this.getSolidPositions(tiles, region).filter(position => !this.connections.has(position)), minSize, maxSize);
 	}
 
-	private getSolidPositions(tiles: Tiles) {
-		return [...tiles.entries()]
+	private getSolidPositions(tiles: Tiles, region: Rectangle | null) {
+		const all = region ? [...region.squares()].map(s => [tiles.get(s), s] as [Tile, Vector]) : [...tiles.entries()];
+		return all
 			.filter(([tile]) => tile instanceof BasicTile || tile instanceof SlopeTile)
 			.map(([, position]) => position);
 	}
@@ -120,5 +124,9 @@ export class TileBlocks {
 		const opposite = Directions.opposite[direction];
 		this.connections.set(position, [...new Set([...this.connections.get(position), direction])]);
 		this.connections.set(adjacent, [...new Set([...this.connections.get(position), opposite])]);
+	}
+
+	equals(tileBlocks: TileBlocks) {
+		return this.connections.equals(tileBlocks.connections, SetUtils.equals);
 	}
 }

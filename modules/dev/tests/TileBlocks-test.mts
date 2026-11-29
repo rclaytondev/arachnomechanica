@@ -16,7 +16,7 @@ describe("TileBlocks", () => {
 			tiles.set(new Vector(3, 0), TowerTile.TOWER_TILE);
 
 			const tileBlocks = new TileBlocks();
-			tileBlocks.partition(tiles, 3, 3);
+			tileBlocks.partition(tiles, null, 3, 3);
 
 			assert.equal(tileBlocks.connections.numValues(), 4);
 			assert.sameMembers(tileBlocks.connections.get(0, 0), ["right"]);
@@ -44,7 +44,7 @@ describe("TileBlocks", () => {
 			tileBlocks.connections.set(0, 1, ["left"]);
 			tileBlocks.connections.set(-1, 1, ["right"]);
 
-			tileBlocks.partitionNewTiles(tiles, 3, 3);
+			tileBlocks.partitionNewTiles(tiles, null, 3, 3);
 			assert.sameMembers(tileBlocks.connections.get(0, 0), ["down"]);
 			assert.sameMembers(tileBlocks.connections.get(0, 1), ["left", "up"]);
 		});
@@ -60,13 +60,27 @@ describe("TileBlocks", () => {
 			tileBlocks.connections.set(1, 0, ["left"]);
 			tileBlocks.connections.set(0, 1, ["up"]);
 
-			tileBlocks.partitionNewTiles(tiles, 2, 2);
+			tileBlocks.partitionNewTiles(tiles, null, 2, 2);
 
 			assert.sameMembers(tileBlocks.connections.get(0, 0), ["right", "down"]);
 			assert.sameMembers(tileBlocks.connections.get(1, 0), ["left", "down"]);
 			assert.sameMembers(tileBlocks.connections.get(0, 1), ["right", "up"]);
 			assert.sameMembers(tileBlocks.connections.get(1, 1), ["left", "up"]);
 		});
+	});
+
+	it("only partitions tiles in the given region if a region is provided", () => {
+		const tiles = new Tiles();
+		const blocks = new TileBlocks();
+		tiles.fillRect(Rectangle.fromDimensions(0, 0, 2, 1), TowerTile.TOWER_TILE);
+		tiles.fillRect(Rectangle.fromDimensions(100, 100, 5, 5), TowerTile.TOWER_TILE);
+
+		blocks.partitionNewTiles(tiles, Rectangle.fromDimensions(0, 0, 10, 10), 2);
+
+		const expected = new TileBlocks();
+		expected.connections.set(0, 0, ["right"]);
+		expected.connections.set(1, 0, ["left"]);
+		assert.isTrue(blocks.equals(expected));
 	});
 });
 

@@ -23,6 +23,7 @@ import { EntitySpawner } from "./EntitySpawner.mjs";
 import { Spawnable, SpawnableID } from "./Spawnable.mjs";
 import { SpawnPointSpawner } from "./room-entities/SpawnPointSpawner.mjs";
 import { HealthPickupSpawner } from "./room-entities/HealthPickupSpawner.mjs";
+import { TowerGenerator } from "../world-generator/TowerGenerator.mjs";
 
 export class LevelGenerator {
 	path: Vector[] = [];
@@ -44,7 +45,7 @@ export class LevelGenerator {
 		this.addBoundarySlopes(world);
 		this.addBorders(world);
 		this.spawnEntities(entities, world);
-		world.tileBlocks.partitionNewTiles(world.tiles);
+		world.tileBlocks.partitionNewTiles(world.tiles, this.levelTileRectangle(true));
 	}
 
 	generatePath() {
@@ -363,6 +364,9 @@ export class LevelGenerator {
 
 	levelRectangle() {
 		return Rectangle.fromDimensions(0, 0, LevelGeneratorData.WIDTH, LevelGeneratorData.HEIGHT);
+	}
+	levelTileRectangle(includeBorder: boolean = false) {
+		return TowerGenerator.nextLevelTileRectangle(0, includeBorder).translate(this.position);
 	}
 	connectedEdges() {
 		return MathUtils.sum(this.levelRectangle().squares().map(s => this.roomSlots.get(s)?.exits.size ?? 0));
