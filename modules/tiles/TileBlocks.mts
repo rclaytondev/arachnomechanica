@@ -12,13 +12,13 @@ import { ArrayUtils } from "../../utils-ts/modules/core-extensions/ArrayUtils.mj
 export class TileBlocks {
 	connections: Grid<Direction[]> = new Grid([]);
 
-	partition(tiles: Tiles) {
+	partition(tiles: Tiles, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
 		this.connections = new Grid([]);
-		this.partitionPositions(this.getSolidPositions(tiles));
+		this.partitionPositions(this.getSolidPositions(tiles), minSize, maxSize);
 	}
 
-	partitionNewTiles(tiles: Tiles) {
-		this.partitionPositions(this.getSolidPositions(tiles).filter(position => !this.connections.has(position)));
+	partitionNewTiles(tiles: Tiles, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
+		this.partitionPositions(this.getSolidPositions(tiles).filter(position => !this.connections.has(position)), minSize, maxSize);
 	}
 
 	private getSolidPositions(tiles: Tiles) {
@@ -27,7 +27,7 @@ export class TileBlocks {
 			.map(([, position]) => position);
 	}
 
-	private generateBlock(startPos: Vector, targetSize: number, unpartitioned: HashSet<Vector>) {
+	generateBlock(startPos: Vector, targetSize: number, unpartitioned: HashSet<Vector>) {
 		const block = [startPos];
 		unpartitioned.delete(startPos);
 
@@ -50,13 +50,13 @@ export class TileBlocks {
 		return block;
 	}
 
-	private partitionPositions(solidPositions: Vector[]) {
+	private partitionPositions(solidPositions: Vector[], minSize: number, maxSize: number) {
 		solidPositions = RandomUtils.randomPermutation(solidPositions);
 		const unassignedPositions = new HashSet<Vector>(solidPositions);
 
 		for(const seed of solidPositions) {
 			if(!unassignedPositions.has(seed)) { continue; }
-			const blockSize = RandomUtils.randomInt(WorldData.TILE_BLOCK_MIN_SIZE, WorldData.TILE_BLOCK_MAX_SIZE);
+			const blockSize = RandomUtils.randomInt(minSize, maxSize);
 			const block = this.generateBlock(seed, blockSize, unassignedPositions);
 			const blockPositions = new HashSet<Vector>(block);
 			for(const position of block) {
