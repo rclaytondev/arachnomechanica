@@ -17,6 +17,9 @@ export class WorldData {
 	static TILE_ACCENT_RADIUS = WorldData.TILE_SIZE * 0.35;
 	static TILE_ACCENT_INSET = WorldData.TILE_SIZE / 2 - WorldData.TILE_ACCENT_RADIUS;
 	static TILE_ACCENT_THICKNESS = 2;
+	static TILE_PANEL_COLOR = new RGB(100, 100, 100);
+	static TILE_PANEL_THICKNESS = 1;
+	static TILE_PANEL_INNER_SIZE = 0.4;
 
 	static TILE_GLOW_SIZE = 0;
 	static TILE_GLOW_INTENSITY = 0.13;

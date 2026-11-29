@@ -36,6 +36,7 @@ export class TowerSlope extends SlopeTile {
 		canvasIO.ctx.beginPath();
 		this.addToPath(position, canvasIO);
 		canvasIO.ctx.fill();
+		this.displayPanelLines(position, canvasIO);
 	}
 	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles) {
 		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles);

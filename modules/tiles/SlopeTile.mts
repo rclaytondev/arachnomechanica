@@ -8,6 +8,7 @@ import { GeomUtils } from "../game-utilities/GeomUtils.mjs";
 import { Octant, Octants } from "../game-utilities/Octant.mjs";
 import { Collideable } from "../game-engine/collisions/Collideable.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
+import { PanelTileGraphics } from "./PanelTileGraphics.mjs";
 import { Tile } from "./Tile.mjs";
 
 export abstract class SlopeTile extends Tile {
@@ -36,6 +37,10 @@ export abstract class SlopeTile extends Tile {
 			-WorldData.TILE_SIZE / 2, WorldData.TILE_SIZE / 2,
 		);
 		canvasIO.ctx.restore();
+	}
+
+	displayPanelLines(position: Vector, canvasIO: CanvasIO) {
+		PanelTileGraphics.displayPanelLines(position, canvasIO, () => canvasIO.clipPoly(...this.corners(position)), this.normal);
 	}
 
 	contains(point: Vector, tilePosition: Vector) {

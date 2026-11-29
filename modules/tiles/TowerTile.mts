@@ -5,6 +5,7 @@ import { WorldData } from "../constants/GameData.mjs";
 import { Renderable } from "../game-engine/world/Renderer.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
 import { BasicTile } from "./BasicTile.mjs";
+import { PanelTileGraphics } from "./PanelTileGraphics.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
 import { Tile } from "./Tile.mjs";
 
@@ -29,6 +30,11 @@ export class TowerTile extends BasicTile {
 		canvasIO.ctx.beginPath();
 		this.addToPath(position, canvasIO);
 		canvasIO.ctx.fill();
+		PanelTileGraphics.displayPanelLines(
+			position,
+			canvasIO,
+			() => canvasIO.clipRect(position.x * WorldData.TILE_SIZE, position.y * WorldData.TILE_SIZE, WorldData.TILE_SIZE, WorldData.TILE_SIZE),
+		);
 	}
 
 	static displaySlopedAccent(position: Vector, canvasIO: CanvasIO, normal: Diagonal, tiles: Tiles) {
