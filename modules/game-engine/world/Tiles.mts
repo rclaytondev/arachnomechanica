@@ -10,6 +10,7 @@ import { Tile } from "../../tiles/Tile.mjs";
 import { Camera } from "./Camera.mjs";
 import { Renderer } from "./Renderer.mjs";
 import { TileWithPosition, World } from "./World.mjs";
+import type { TileBlocks } from "../../tiles/TileBlocks.mjs";
 
 export class Tiles extends Grid<Tile> {
 	constructor() {
@@ -116,10 +117,10 @@ export class Tiles extends Grid<Tile> {
 		}
 	}
 
-	render(camera: Camera, renderer: Renderer, originalTiles: Tiles) {
+	render(camera: Camera, renderer: Renderer, tileBlocks: TileBlocks) {
 		const region = camera.visibleTileRegion(0);
 		for(const position of region.squares()) {
-			for(const renderable of this.get(position).render(position, originalTiles)) {
+			for(const renderable of this.get(position).render(position, this, tileBlocks)) {
 				renderer.renderables.push(renderable);
 			}
 		}

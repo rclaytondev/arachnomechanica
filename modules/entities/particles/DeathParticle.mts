@@ -7,6 +7,7 @@ import { Entity } from "../../game-engine/world/Entity.mjs";
 import { Particle } from "./Particle.mjs";
 import { RandomUtils } from "../../game-utilities/RandomUtils.mjs";
 import { RGB } from "../../game-utilities/RGB.mjs";
+import type { TileBlocks } from "../../tiles/TileBlocks.mjs";
 
 
 export class DeathParticle extends Particle {
@@ -49,12 +50,12 @@ export class DeathParticle extends Particle {
 		entity.display(image);
 		return image;
 	}
-	static fromTile(tilePosition: Vector, tiles: Tiles) {
-		const image = DeathParticle.imageFromTile(tilePosition, tiles);
+	static fromTile(tilePosition: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
+		const image = DeathParticle.imageFromTile(tilePosition, tiles, tileBlocks);
 		const center = tilePosition.add(0.5, 0.5).multiply(WorldData.TILE_SIZE);
 		return new DeathParticle(image, center);
 	}
-	static imageFromTile(tilePosition: Vector, tiles: Tiles) {
+	static imageFromTile(tilePosition: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
 		const tile = tiles.get(tilePosition);
 		const image = new CanvasIO();
 		image.canvas.width = WorldData.TILE_SIZE;
@@ -64,7 +65,7 @@ export class DeathParticle extends Particle {
 			-tilePosition.y * WorldData.TILE_SIZE,
 		);
 		const renderer = new Renderer();
-		renderer.renderables.push(...tile.render(tilePosition, tiles));
+		renderer.renderables.push(...tile.render(tilePosition, tiles, tileBlocks));
 		renderer.displayAll(image);
 		return image;
 	}

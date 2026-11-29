@@ -7,6 +7,7 @@ import { Tiles } from "../game-engine/world/Tiles.mjs";
 import { BasicTile } from "./BasicTile.mjs";
 import { PanelTileGraphics } from "./PanelTileGraphics.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
+import type { TileBlocks } from "./TileBlocks.mjs";
 import { Tile } from "./Tile.mjs";
 
 export class TowerTile extends BasicTile {
@@ -16,28 +17,30 @@ export class TowerTile extends BasicTile {
 		super();
 	}
 
-	render(position: Vector, tiles: Tiles) {
+	render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
 		return [
 			new Renderable(c => this.display(c, position), "tile"),
-			new Renderable(c => this.displayAccent(position, c, tiles), "tile-accent"),
+			new Renderable(c => this.displayAccent(position, c, tiles, tileBlocks), "tile-accent"),
 		];
 	}
-	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles) {
-		TowerTile.displayTileAccent(position, canvasIO, tiles);
+	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
+		if(tileBlocks.isSingleton(position)) {
+			PanelTileGraphics.displayPanelLines(
+				position,
+				canvasIO,
+				() => canvasIO.clipRect(position.x * WorldData.TILE_SIZE, position.y * WorldData.TILE_SIZE, WorldData.TILE_SIZE, WorldData.TILE_SIZE),
+			);
+		}
+		TowerTile.displayTileAccent(position, canvasIO, tiles, tileBlocks);
 	}
 	display(canvasIO: CanvasIO, position: Vector): void {
 		canvasIO.ctx.fillStyle = WorldData.TILE_COLORS["tower"];
 		canvasIO.ctx.beginPath();
 		this.addToPath(position, canvasIO);
 		canvasIO.ctx.fill();
-		PanelTileGraphics.displayPanelLines(
-			position,
-			canvasIO,
-			() => canvasIO.clipRect(position.x * WorldData.TILE_SIZE, position.y * WorldData.TILE_SIZE, WorldData.TILE_SIZE, WorldData.TILE_SIZE),
-		);
 	}
 
-	static displaySlopedAccent(position: Vector, canvasIO: CanvasIO, normal: Diagonal, tiles: Tiles) {
+	static displaySlopedAccent(position: Vector, canvasIO: CanvasIO, normal: Diagonal, tiles: Tiles, tileBlocks: TileBlocks) {
 		const inwardNormal = Vector.gridUnit(Directions.opposite[normal]);
 		const tangent = inwardNormal.rotate(90);
 		const center = position.add(1/2, 1/2).multiply(WorldData.TILE_SIZE);
@@ -48,7 +51,7 @@ export class TowerTile extends BasicTile {
 			"down-right": ["up", "right"],
 			"down-left": ["right", "down"],
 		} as const)[normal];
-		const distance1 = this.getSlopeAccentLength(position, adjacentDirection1, perpendicularDirection1, tiles);
+		const distance1 = this.getSlopeAccentLength(position, adjacentDirection1, perpendicularDirection1, tiles, tileBlocks);
 
 		const [adjacentDirection2, perpendicularDirection2] = ({
 			"up-right": ["down", "right"],
@@ -56,7 +59,7 @@ export class TowerTile extends BasicTile {
 			"down-right": ["left", "down"],
 			"down-left": ["up", "left"],
 		} as const)[normal];
-		const distance2 = this.getSlopeAccentLength(position, adjacentDirection2, perpendicularDirection2, tiles);
+		const distance2 = this.getSlopeAccentLength(position, adjacentDirection2, perpendicularDirection2, tiles, tileBlocks);
 
 
 		const endpoint1 = center.add(inwardNormal.multiply(WorldData.TILE_ACCENT_INSET / Math.SQRT2)).add(tangent.normalize().multiply(distance1));
@@ -70,15 +73,18 @@ export class TowerTile extends BasicTile {
 		const directions = TowerTile.slopeEdges(normal);
 		for(const [edge, direction] of [directions, [...directions].reverse()]) {
 			const edgeCenter = center.add(Vector.unit(edge).multiply(WorldData.TILE_ACCENT_RADIUS));
-			if(!TowerTile.isEdgeBasicSolid(tiles.get(position.add(Vector.unit(edge))), Directions.opposite[edge])) {
-				const vertex1 = edgeCenter.add(Vector.unit(direction).multiply(-(WorldData.TILE_SIZE / 2 - WorldData.TILE_ACCENT_INSET * (1 + Math.SQRT2))));
-				const vertex2 = edgeCenter.add(Vector.unit(direction).multiply(TowerTile.getAccentLength(position, edge, direction, tiles)));
-				canvasIO.strokeLine(vertex1.x, vertex1.y, vertex2.x, vertex2.y);
-			}
+			const adjacentTile = tiles.get(position.add(Vector.unit(edge)));
+			if(tileBlocks.isConnected(position, edge)) { continue; }
+
+			const edgeIsSolid = TowerTile.isEdgeBasicSolid(adjacentTile, Directions.opposite[edge]);
+			canvasIO.ctx.strokeStyle = edgeIsSolid ? WorldData.TILE_PANEL_COLOR.toString() : WorldData.TILE_ACCENT_COLOR;
+			const vertex1 = edgeCenter.add(Vector.unit(direction).multiply(-(WorldData.TILE_SIZE / 2 - WorldData.TILE_ACCENT_INSET * (1 + Math.SQRT2))));
+			const vertex2 = edgeCenter.add(Vector.unit(direction).multiply(TowerTile.getAccentLength(position, edge, direction, tiles, tileBlocks)));
+			canvasIO.strokeLine(vertex1.x, vertex1.y, vertex2.x, vertex2.y);
 		}
 	}
-	static getSlopeAccentLength(position: Vector, adjacentDirection: Direction, perpendicularDirection: Direction, tiles: Tiles) {
-		const angle = TowerTile.angle(position, adjacentDirection, perpendicularDirection, false, tiles);
+	static getSlopeAccentLength(position: Vector, adjacentDirection: Direction, perpendicularDirection: Direction, tiles: Tiles, tileBlocks: TileBlocks) {
+		const angle = TowerTile.angle(position, adjacentDirection, perpendicularDirection, false, tiles, tileBlocks);
 		const defaultLength = WorldData.TILE_SIZE / Math.SQRT2 + WorldData.TILE_ACCENT_INSET * (1 + Math.SQRT2);
 		return ({
 			0: WorldData.TILE_SIZE / Math.SQRT2 - WorldData.TILE_ACCENT_INSET * (1 + Math.SQRT2),
@@ -89,8 +95,8 @@ export class TowerTile extends BasicTile {
 			225: WorldData.TILE_SIZE / Math.SQRT2 + WorldData.TILE_ACCENT_INSET,
 		} as { [key: number]: number } )[angle] ?? defaultLength;
 	}
-	static getAccentLength(position: Vector, side: Direction, direction: Direction, tiles: Tiles): number {
-		const angle = TowerTile.angle(position, direction, side, false, tiles);
+	static getAccentLength(position: Vector, side: Direction, direction: Direction, tiles: Tiles, tileBlocks: TileBlocks): number {
+		const angle = TowerTile.angle(position, direction, side, false, tiles, tileBlocks);
 		const defaultLength = WorldData.TILE_SIZE / 2 + WorldData.TILE_ACCENT_INSET * (Math.SQRT2 + 1);
 		return ({
 			0: WorldData.TILE_ACCENT_RADIUS,
@@ -100,19 +106,19 @@ export class TowerTile extends BasicTile {
 			180: WorldData.TILE_SIZE / 2 + WorldData.TILE_ACCENT_INSET,
 		} as { [ key: number]: number } )[angle] ?? defaultLength;
 	}
-	static displayTileAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles) {
-		canvasIO.ctx.strokeStyle = WorldData.TILE_ACCENT_COLOR;
+	static displayTileAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
 		canvasIO.ctx.lineWidth = WorldData.TILE_ACCENT_THICKNESS;
 		canvasIO.ctx.lineCap = "butt";
-
 		const center = position.multiply(WorldData.TILE_SIZE).add(WorldData.TILE_SIZE / 2, WorldData.TILE_SIZE / 2);
 		for(const side of Directions.DIRECTIONS) {
 			const adjacentTile = tiles.get(position.add(Vector.unit(side)));
-			if(TowerTile.isEdgeBasicSolid(adjacentTile, Directions.opposite[side])) { continue; }
+			if(tileBlocks.isConnected(position, side)) { continue; }
+			const edgeIsSolid = TowerTile.isEdgeBasicSolid(adjacentTile, Directions.opposite[side]);
+			canvasIO.ctx.strokeStyle = edgeIsSolid ? WorldData.TILE_PANEL_COLOR.toString() : WorldData.TILE_ACCENT_COLOR;
 
 			const edgeCenter = center.add(Vector.unit(side).multiply(WorldData.TILE_ACCENT_RADIUS));
 			for(const direction of [Directions.rotateClockwise[side], Directions.rotateCounterclockwise[side]] as Direction[]) {
-				const length = this.getAccentLength(position, side, direction, tiles);
+				const length = this.getAccentLength(position, side, direction, tiles, tileBlocks);
 				canvasIO.strokeLine(
 					edgeCenter.x, edgeCenter.y,
 					edgeCenter.x + Vector.unit(direction).x * length,
@@ -138,34 +144,41 @@ export class TowerTile extends BasicTile {
 		return tile instanceof BasicTile;
 	}
 
-	static angle(position: Vector, adjacentDirection: Direction, perpendicularDirection: Direction, empty: boolean = true, tiles: Tiles) {
+	static isEdgeBasicSolidInBlock(tile: Tile, position: Vector, direction: Direction, tileBlocks: TileBlocks) {
+		return tileBlocks.isConnected(position, direction) && TowerTile.isEdgeBasicSolid(tile, direction);
+	}
+
+	static angle(position: Vector, adjacentDirection: Direction, perpendicularDirection: Direction, empty: boolean = true, tiles: Tiles, tileBlocks: TileBlocks) {
 		/* Returns the angle before encountering a solid/empty, when first moving in `adjacentDirection` and then in `perpendicularDirection` and then in a circle after that. */
+		const adjacentPosition = position.add(Vector.unit(adjacentDirection));
+		const diagonalPosition = adjacentPosition.add(Vector.unit(perpendicularDirection));
+		const perpendicularPosition = position.add(Vector.unit(perpendicularDirection));
 		const tile = tiles.get(position);
-		const adjacent = tiles.get(position.add(Vector.unit(adjacentDirection)));
-		const diagonal = tiles.get(position.add(Vector.unit(adjacentDirection)).add(Vector.unit(perpendicularDirection)));
-		const perpendicular = tiles.get(position.add(Vector.unit(perpendicularDirection)));
-		if(TowerTile.isEdgeBasicSolid(adjacent, Directions.opposite[adjacentDirection]) === empty) {
+		const adjacent = tiles.get(adjacentPosition);
+		const diagonal = tiles.get(diagonalPosition);
+		const perpendicular = tiles.get(perpendicularPosition);
+		if(TowerTile.isEdgeBasicSolidInBlock(adjacent, adjacentPosition, Directions.opposite[adjacentDirection], tileBlocks) === empty) {
 			return 0;
 		}
-		if(TowerTile.isEdgeBasicSolid(adjacent, perpendicularDirection) === empty && adjacent instanceof SlopeTile) {
+		if(TowerTile.isEdgeBasicSolidInBlock(adjacent, adjacentPosition, perpendicularDirection, tileBlocks) === empty && adjacent instanceof SlopeTile) {
 			return 45;
 		}
-		if(TowerTile.isEdgeBasicSolid(diagonal, Directions.opposite[perpendicularDirection]) === empty) {
+		if(TowerTile.isEdgeBasicSolidInBlock(diagonal, diagonalPosition, Directions.opposite[perpendicularDirection], tileBlocks) === empty) {
 			return 90;
 		}
-		if(TowerTile.isEdgeBasicSolid(diagonal, Directions.opposite[adjacentDirection]) === empty && diagonal instanceof SlopeTile) {
+		if(TowerTile.isEdgeBasicSolidInBlock(diagonal, diagonalPosition, Directions.opposite[adjacentDirection], tileBlocks) === empty && diagonal instanceof SlopeTile) {
 			return 135;
 		}
-		if(TowerTile.isEdgeBasicSolid(perpendicular, adjacentDirection) === empty) {
+		if(TowerTile.isEdgeBasicSolidInBlock(perpendicular, perpendicularPosition, adjacentDirection, tileBlocks) === empty) {
 			return 180;
 		}
-		if(TowerTile.isEdgeBasicSolid(perpendicular, Directions.opposite[perpendicularDirection]) === empty && perpendicular instanceof SlopeTile) {
+		if(TowerTile.isEdgeBasicSolidInBlock(perpendicular, perpendicularPosition, Directions.opposite[perpendicularDirection], tileBlocks) === empty && perpendicular instanceof SlopeTile) {
 			return 225;
 		}
-		if(TowerTile.isEdgeBasicSolid(tile, perpendicularDirection) === empty) {
+		if(TowerTile.isEdgeBasicSolidInBlock(tile, position, perpendicularDirection, tileBlocks) === empty) {
 			return 270;
 		}
-		if(TowerTile.isEdgeBasicSolid(tile, adjacentDirection) === empty && tile instanceof SlopeTile) {
+		if(TowerTile.isEdgeBasicSolidInBlock(tile, position, adjacentDirection, tileBlocks) === empty && tile instanceof SlopeTile) {
 			return 315;
 		}
 		return 360;

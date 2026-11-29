@@ -5,6 +5,7 @@ import { WorldData } from "../constants/GameData.mjs";
 import { Renderable } from "../game-engine/world/Renderer.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
+import type { TileBlocks } from "./TileBlocks.mjs";
 import { TowerTile } from "./TowerTile.mjs";
 
 export class TowerSlope extends SlopeTile {
@@ -25,10 +26,10 @@ export class TowerSlope extends SlopeTile {
 		}[normal];
 	}
 
-	render(position: Vector, tiles: Tiles) {
+	render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
 		return [
 			new Renderable(c => this.display(c, position), "tile"),
-			new Renderable(c => this.displayAccent(position, c, tiles), "tile-accent"),
+			new Renderable(c => this.displayAccent(position, c, tiles, tileBlocks), "tile-accent"),
 		];
 	}
 	display(canvasIO: CanvasIO, position: Vector): void {
@@ -36,10 +37,12 @@ export class TowerSlope extends SlopeTile {
 		canvasIO.ctx.beginPath();
 		this.addToPath(position, canvasIO);
 		canvasIO.ctx.fill();
-		this.displayPanelLines(position, canvasIO);
 	}
-	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles) {
-		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles);
+	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
+		if(tileBlocks.isSingleton(position)) {
+			this.displayPanelLines(position, canvasIO);
+		}
+		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles, tileBlocks);
 	}
 
 	reflect() {

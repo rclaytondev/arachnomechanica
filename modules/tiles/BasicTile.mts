@@ -8,6 +8,7 @@ import { Octant, Octants } from "../game-utilities/Octant.mjs";
 import { Collideable } from "../game-engine/collisions/Collideable.mjs";
 import { Renderable } from "../game-engine/world/Renderer.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
+import type { TileBlocks } from "./TileBlocks.mjs";
 import { Tile } from "./Tile.mjs";
 
 export abstract class BasicTile extends Tile {
@@ -43,7 +44,7 @@ export abstract class BasicTile extends Tile {
 		);
 	}
 
-	abstract render(position: Vector, tiles: Tiles): Renderable[];
+	abstract render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks): Renderable[];
 
 	rayIntersectionDistance(tilePosition: Vector, rayStart: Vector, rayDirection: Vector): number {
 		return GeomUtils.rayIntersectsRectangle(rayStart, rayDirection, Tiles.getTileSquare(tilePosition));

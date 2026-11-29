@@ -15,6 +15,7 @@ if(scenarioName !== null) {
 	const scenario = TestScenario.all.find(s => s.name === scenarioName);
 	if(scenario) {
 		const [world] = scenario.setupWorld();
+		world.tileBlocks.partitionNewTiles(world.tiles);
 		Main.screen = new WorldScreen(world, canvasIO);
 		world.player.keyInputs = (() => Debug.getInput(canvasIO));
 

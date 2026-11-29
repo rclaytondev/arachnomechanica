@@ -35,7 +35,7 @@ export class WorldPart {
 
 	add(world: World, tileOffset: Vector) {
 		for(const [tile, position] of this.tiles.entries()) {
-			world.addOriginalTile(position.add(tileOffset), tile);
+			world.addTile(position.add(tileOffset), tile);
 		}
 		for(const entity of this.entities) {
 			entity.spawn(tileOffset, world);

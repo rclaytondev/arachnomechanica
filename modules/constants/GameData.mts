@@ -20,6 +20,8 @@ export class WorldData {
 	static TILE_PANEL_COLOR = new RGB(100, 100, 100);
 	static TILE_PANEL_THICKNESS = 1;
 	static TILE_PANEL_INNER_SIZE = 0.4;
+	static TILE_BLOCK_MIN_SIZE = 1;
+	static TILE_BLOCK_MAX_SIZE = 5;
 
 	static TILE_GLOW_SIZE = 0;
 	static TILE_GLOW_INTENSITY = 0.13;

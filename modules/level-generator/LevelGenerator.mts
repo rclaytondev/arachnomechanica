@@ -44,6 +44,7 @@ export class LevelGenerator {
 		this.addBoundarySlopes(world);
 		this.addBorders(world);
 		this.spawnEntities(entities, world);
+		world.tileBlocks.partitionNewTiles(world.tiles);
 	}
 
 	generatePath() {
@@ -247,7 +248,6 @@ export class LevelGenerator {
 					RoomData.SIZE,
 				);
 				world.tiles.fillRect(rectangle, TowerTile.TOWER_TILE);
-				world.originalTiles.fillRect(rectangle, TowerTile.TOWER_TILE);
 			}
 		}
 	}
@@ -269,7 +269,6 @@ export class LevelGenerator {
 	addBorders(world: World) {
 		const fillSolidRect = (x: number, y: number, w: number, h: number) => {
 			world.tiles.fillRect(Rectangle.fromDimensions(x, y, w, h), TowerTile.TOWER_TILE);
-			world.originalTiles.fillRect(Rectangle.fromDimensions(x, y, w, h), TowerTile.TOWER_TILE);
 		};
 
 		fillSolidRect(

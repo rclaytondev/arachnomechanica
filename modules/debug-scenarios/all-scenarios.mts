@@ -19,5 +19,6 @@ import "../debug-scenarios/spikeball-test.mjs";
 import "../debug-scenarios/stone-graphics-test.mjs";
 import "../debug-scenarios/tall-creature-test.mjs";
 import "../debug-scenarios/teleporting-creature-test.mjs";
+import "../debug-scenarios/tile-panel-scenario.mjs";
 import "../debug-scenarios/throwable-tile-test.mjs";
 import "../debug-scenarios/world-border-test.mjs";

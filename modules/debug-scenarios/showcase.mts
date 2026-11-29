@@ -27,11 +27,11 @@ export const showcaseScenario = new TestScenario("showcase-scenario", () => {
 	// laserBlock.startAngle = -Math.PI / 6;
 	// world.addEntityIfEmpty(laserBlock);
 
-	world.addOriginalTile(new Vector(4, 0), TowerTile.TOWER_TILE);
-	world.addOriginalTile(new Vector(4, -1), TowerSlope.SLOPE_UP_RIGHT);
+	world.addTile(new Vector(4, 0), TowerTile.TOWER_TILE);
+	world.addTile(new Vector(4, -1), TowerSlope.SLOPE_UP_RIGHT);
 
-	world.addOriginalTile(new Vector(7, -2), TowerTile.TOWER_TILE);
-	world.addOriginalTile(new Vector(7, -1), TowerTile.TOWER_TILE);
+	world.addTile(new Vector(7, -2), TowerTile.TOWER_TILE);
+	world.addTile(new Vector(7, -1), TowerTile.TOWER_TILE);
 	world.tiles.fillRect(Rectangle.fromDimensions(4, 1, 3, 1), TowerTile.TOWER_TILE);
 
 	Spider.spawn(new Vector(6, -2), world);
@@ -41,7 +41,7 @@ export const showcaseScenario = new TestScenario("showcase-scenario", () => {
 
 	world.tiles.fillRect(Rectangle.fromDimensions(3, -3, 5, 1), TowerTile.TOWER_TILE);
 	world.tiles.fillRect(Rectangle.fromDimensions(3, -1, 1, 3), TowerTile.TOWER_TILE);
-	world.originalTiles = world.tiles.copy();
+	world.tileBlocks.partition(world.tiles);
 
 	return [world];
 });
