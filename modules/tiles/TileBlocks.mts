@@ -6,6 +6,7 @@ import { RandomUtils } from "../game-utilities/RandomUtils.mjs";
 import { BasicTile } from "./BasicTile.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
 import type { Tiles } from "../game-engine/world/Tiles.mjs";
+import { HashSet } from "../../utils-ts/modules/HashSet.mjs";
 
 export class TileBlocks {
 	connections: Grid<Direction[]> = new Grid([]);
@@ -30,38 +31,36 @@ export class TileBlocks {
 			const swapIndex = RandomUtils.randomInt(0, i);
 			[solidPositions[i], solidPositions[swapIndex]] = [solidPositions[swapIndex], solidPositions[i]];
 		}
-		const unassignedPositions = new Set(solidPositions.map(position => position.toString()));
+		const unassignedPositions = new HashSet<Vector>(solidPositions);
 
 		for(const seed of solidPositions) {
-			if(!unassignedPositions.has(seed.toString())) { continue; }
+			if(!unassignedPositions.has(seed)) { continue; }
 
 			const block = [seed];
-			unassignedPositions.delete(seed.toString());
+			unassignedPositions.delete(seed);
 			const targetSize = RandomUtils.randomInt(WorldData.TILE_BLOCK_MIN_SIZE, WorldData.TILE_BLOCK_MAX_SIZE);
 
 			while(block.length < targetSize) {
-				const frontier = new Map<string, Vector>();
+				const frontier = new HashSet<Vector>();
 				for(const position of block) {
 					for(const direction of Directions.DIRECTIONS) {
 						const adjacentPosition = position.add(Vector.unit(direction));
-						const key = adjacentPosition.toString();
-						if(unassignedPositions.has(key)) {
-							frontier.set(key, adjacentPosition);
+						if(unassignedPositions.has(adjacentPosition)) {
+							frontier.add(adjacentPosition);
 						}
 					}
 				}
 				if(frontier.size === 0) { break; }
 
-				const candidates = [...frontier.values()];
-				const nextPosition = candidates[RandomUtils.randomInt(0, candidates.length - 1)];
+				const nextPosition = [...frontier][RandomUtils.randomInt(0, frontier.size - 1)];
 				block.push(nextPosition);
-				unassignedPositions.delete(nextPosition.toString());
+				unassignedPositions.delete(nextPosition);
 			}
 
-			const blockPositions = new Set(block.map(position => position.toString()));
+			const blockPositions = new HashSet<Vector>(block);
 			for(const position of block) {
 				const connectedDirections = Directions.DIRECTIONS.filter(direction => (
-					blockPositions.has(position.add(Vector.unit(direction)).toString())
+					blockPositions.has(position.add(Vector.unit(direction)))
 				));
 				this.connections.set(position, connectedDirections);
 			}
