@@ -20,10 +20,11 @@ export class TowerTile extends BasicTile {
 	render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
 		return [
 			new Renderable(c => this.display(c, position), "tile"),
-			new Renderable(c => this.displayAccent(position, c, tiles, tileBlocks), "tile-accent"),
+			new Renderable(c => this.displayPanels(position, c, tiles, tileBlocks), "tile-panel"),
+			new Renderable(c => this.displayAccent(position, c, tiles), "tile-accent"),
 		];
 	}
-	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
+	displayPanels(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
 		if(tileBlocks.isSingleton(position)) {
 			PanelTileGraphics.displayPanelLines(
 				position,
@@ -32,6 +33,8 @@ export class TowerTile extends BasicTile {
 			);
 		}
 		TowerTile.displayTileAccent(position, canvasIO, tiles, tileBlocks);
+	}
+	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles) {
 		TowerTile.displayTileAccent(position, canvasIO, tiles, null);
 	}
 	display(canvasIO: CanvasIO, position: Vector): void {

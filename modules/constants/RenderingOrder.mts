@@ -12,6 +12,7 @@ export const RENDERING_ORDER = [
 
 	"entity",
 	"tile",
+	"tile-panel",
 	"tile-accent",
 	"tile-entity",
 	"death-particle",
