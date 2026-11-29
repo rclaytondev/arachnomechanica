@@ -27,34 +27,37 @@ export class TileBlocks {
 			.map(([, position]) => position);
 	}
 
+	private generateBlock(startPos: Vector, targetSize: number, unpartitioned: HashSet<Vector>) {
+		const block = [startPos];
+		unpartitioned.delete(startPos);
+
+		while(block.length < targetSize) {
+			const frontier = new HashSet<Vector>();
+			for(const position of block) {
+				for(const direction of Directions.DIRECTIONS) {
+					const adjacentPosition = position.add(Vector.unit(direction));
+					if(unpartitioned.has(adjacentPosition)) {
+						frontier.add(adjacentPosition);
+					}
+				}
+			}
+			if(frontier.size === 0) { break; }
+
+			const nextPosition = ArrayUtils.randomItem([...frontier]);
+			block.push(nextPosition);
+			unpartitioned.delete(nextPosition);
+		}
+		return block;
+	}
+
 	private partitionPositions(solidPositions: Vector[]) {
 		solidPositions = RandomUtils.randomPermutation(solidPositions);
 		const unassignedPositions = new HashSet<Vector>(solidPositions);
 
 		for(const seed of solidPositions) {
 			if(!unassignedPositions.has(seed)) { continue; }
-
-			const block = [seed];
-			unassignedPositions.delete(seed);
-			const targetSize = RandomUtils.randomInt(WorldData.TILE_BLOCK_MIN_SIZE, WorldData.TILE_BLOCK_MAX_SIZE);
-
-			while(block.length < targetSize) {
-				const frontier = new HashSet<Vector>();
-				for(const position of block) {
-					for(const direction of Directions.DIRECTIONS) {
-						const adjacentPosition = position.add(Vector.unit(direction));
-						if(unassignedPositions.has(adjacentPosition)) {
-							frontier.add(adjacentPosition);
-						}
-					}
-				}
-				if(frontier.size === 0) { break; }
-
-				const nextPosition = ArrayUtils.randomItem([...frontier]);
-				block.push(nextPosition);
-				unassignedPositions.delete(nextPosition);
-			}
-
+			const blockSize = RandomUtils.randomInt(WorldData.TILE_BLOCK_MIN_SIZE, WorldData.TILE_BLOCK_MAX_SIZE);
+			const block = this.generateBlock(seed, blockSize, unassignedPositions);
 			const blockPositions = new HashSet<Vector>(block);
 			for(const position of block) {
 				const connectedDirections = Directions.DIRECTIONS.filter(direction => (
