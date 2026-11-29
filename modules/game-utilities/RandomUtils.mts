@@ -76,4 +76,19 @@ export class RandomUtils {
 		}
 		return result;
 	}
+	static withRNG(rng: number, callback: () => void) {
+		const originalRandom = Math.random;
+		Math.random = () => rng;
+		try {
+			callback();
+		}
+		finally {
+			Math.random = originalRandom;
+		}
+	}
+	static withAllRNG(rngStep: number, callback: (rng: number) => void) {
+		for(let rng = 0; rng < 1; rng += rngStep) {
+			RandomUtils.withRNG(rng, () => callback(rng));
+		}
+	}
 }
