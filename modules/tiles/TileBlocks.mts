@@ -57,7 +57,8 @@ export class TileBlocks {
 				.filter(p => this.connections.has(p))
 			);
 			if(adjacents.length > 0) {
-				block.push(ArrayUtils.minValue(adjacents, p => this.blockContaining(p).length));
+				const blocks = adjacents.map(p => this.blockContaining(p));
+				block.push(...ArrayUtils.minValue(blocks, b => b.length));
 			}
 		}
 
