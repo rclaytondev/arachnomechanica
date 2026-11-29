@@ -228,7 +228,6 @@ export class RoomEditor {
 		for(const [tile, position] of this.room.worldPart.tiles.entries()) {
 			world.tiles.set(position, tile);
 		}
-		world.tileBlocks.partition(world.tiles);
 		for(const entity of this.room.worldPart.entities) {
 			entity.spawn(new Vector(0, 0), world);
 		}
