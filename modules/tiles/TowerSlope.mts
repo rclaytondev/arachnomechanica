@@ -43,6 +43,7 @@ export class TowerSlope extends SlopeTile {
 			this.displayPanelLines(position, canvasIO);
 		}
 		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles, tileBlocks);
+		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles, null);
 	}
 
 	reflect() {
