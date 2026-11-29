@@ -31,6 +31,7 @@ export class TileBlocks {
 		const block = [startPos];
 		unpartitioned.delete(startPos);
 
+		let singleton = true;
 		while(block.length < targetSize) {
 			const frontier = new HashSet<Vector>();
 			for(const position of block) {
@@ -42,11 +43,24 @@ export class TileBlocks {
 				}
 			}
 			if(frontier.size === 0) { break; }
+			singleton = false;
 
 			const nextPosition = ArrayUtils.randomItem([...frontier]);
 			block.push(nextPosition);
 			unpartitioned.delete(nextPosition);
 		}
+
+		if(singleton) {
+			const adjacents = (
+				Directions.DIRECTIONS
+				.map(d => startPos.add(Vector.unit(d)))
+				.filter(p => this.connections.has(p))
+			);
+			if(adjacents.length > 0) {
+				block.push(ArrayUtils.minValue(adjacents, p => this.blockContaining(p).length));
+			}
+		}
+
 		return block;
 	}
 
@@ -63,7 +77,8 @@ export class TileBlocks {
 				const connectedDirections = Directions.DIRECTIONS.filter(direction => (
 					blockPositions.has(position.add(Vector.unit(direction)))
 				));
-				this.connections.set(position, connectedDirections);
+				const existingDirections = this.connections.get(position);
+				this.connections.set(position, [...new Set([...connectedDirections, ...existingDirections])]);
 			}
 		}
 	}
@@ -78,5 +93,31 @@ export class TileBlocks {
 
 	isSingleton(position: Vector) {
 		return this.connections.has(position) && this.getConnectedDirections(position).length === 0;
+	}
+
+	blockContaining(position: Vector): Vector[] {
+		const visited = new HashSet<Vector>();
+		const frontierSet = new HashSet<Vector>([position]);
+		const frontierList = [position];
+		while(frontierList.length > 0) {
+			const current = frontierList.pop()!;
+			frontierSet.delete(current);
+			visited.add(current);
+			for(const direction of this.connections.get(current)) {
+				const next = current.add(Vector.unit(direction));
+				if(!visited.has(next) && !frontierSet.has(next)) {
+					frontierList.push(next);
+					frontierSet.add(next);
+				}
+			}
+		}
+		return [...visited];
+	}
+
+	connect(position: Vector, direction: Direction) {
+		const adjacent = position.add(Vector.unit(direction));
+		const opposite = Directions.opposite[direction];
+		this.connections.set(position, [...new Set([...this.connections.get(position), direction])]);
+		this.connections.set(adjacent, [...new Set([...this.connections.get(position), opposite])]);
 	}
 }

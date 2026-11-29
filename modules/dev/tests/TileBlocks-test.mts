@@ -18,10 +18,50 @@ describe("TileBlocks", () => {
 			tileBlocks.partition(tiles, 3, 3);
 
 			assert.equal(tileBlocks.connections.numValues(), 4);
-			assert.sameOrderedMembers(tileBlocks.connections.get(0, 0), ["right"]);
-			assert.sameOrderedMembers(tileBlocks.connections.get(1, 0), ["left", "down"]);
-			assert.sameOrderedMembers(tileBlocks.connections.get(1, 1), ["up"]);
-			assert.sameOrderedMembers(tileBlocks.connections.get(3, 0), []);
+			assert.sameMembers(tileBlocks.connections.get(0, 0), ["right"]);
+			assert.sameMembers(tileBlocks.connections.get(1, 0), ["left", "down"]);
+			assert.sameMembers(tileBlocks.connections.get(1, 1), ["up"]);
+			assert.sameMembers(tileBlocks.connections.get(3, 0), []);
 		});
+	});
+
+	it("connects isolated tiles to their neighboring block of the smallest size, ignoring min and max block size", () => {
+		RandomUtils.withAllRNG(0.1, () => {
+			const tiles = new Tiles();
+			tiles.set(0, 0, TowerTile.TOWER_TILE);
+			tiles.set(1, 0, TowerTile.TOWER_TILE);
+			tiles.set(2, 0, TowerTile.TOWER_TILE);
+			tiles.set(2, 1, TowerTile.TOWER_TILE);
+			tiles.set(0, 1, TowerTile.TOWER_TILE);
+			tiles.set(-1, 1, TowerTile.TOWER_TILE);
+
+			const tileBlocks = new TileBlocks();
+			tileBlocks.connections.set(1, 0, ["right"]);
+			tileBlocks.connections.set(2, 0, ["left", "down"]);
+			tileBlocks.connections.set(2, 1, ["up"]);
+
+			tileBlocks.connections.set(0, 1, ["left"]);
+			tileBlocks.connections.set(-1, 1, ["right"]);
+
+			tileBlocks.partitionNewTiles(tiles, 3, 3);
+			assert.sameMembers(tileBlocks.connections.get(0, 0), ["down"]);
+			assert.sameMembers(tileBlocks.connections.get(0, 1), ["left", "up"]);
+		});
+	});
+});
+
+describe("TileBlocks.blockContaining", () => {
+	it("returns an array consisting of the polyomino block containing the given vector", () => {
+		const tileBlocks = new TileBlocks();
+		tileBlocks.connections.set(0, 0, []);
+		tileBlocks.connections.set(100, 200, []);
+		tileBlocks.connections.set(1, 0, ["right"]);
+		tileBlocks.connections.set(2, 0, ["left", "down"]);
+		tileBlocks.connections.set(2, 1, ["up"]);
+
+		const block = tileBlocks.blockContaining(new Vector(1, 0));
+		assert.sameDeepMembers(block, [
+			new Vector(1, 0), new Vector(2, 0), new Vector(2, 1),
+		]);
 	});
 });
