@@ -7,6 +7,7 @@ import { BasicTile } from "./BasicTile.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
 import type { Tiles } from "../game-engine/world/Tiles.mjs";
 import { HashSet } from "../../utils-ts/modules/HashSet.mjs";
+import { ArrayUtils } from "../../utils-ts/modules/core-extensions/ArrayUtils.mjs";
 
 export class TileBlocks {
 	connections: Grid<Direction[]> = new Grid([]);
@@ -27,10 +28,7 @@ export class TileBlocks {
 	}
 
 	private partitionPositions(solidPositions: Vector[]) {
-		for(let i = solidPositions.length - 1; i > 0; i --) {
-			const swapIndex = RandomUtils.randomInt(0, i);
-			[solidPositions[i], solidPositions[swapIndex]] = [solidPositions[swapIndex], solidPositions[i]];
-		}
+		solidPositions = RandomUtils.randomPermutation(solidPositions);
 		const unassignedPositions = new HashSet<Vector>(solidPositions);
 
 		for(const seed of solidPositions) {
@@ -52,7 +50,7 @@ export class TileBlocks {
 				}
 				if(frontier.size === 0) { break; }
 
-				const nextPosition = [...frontier][RandomUtils.randomInt(0, frontier.size - 1)];
+				const nextPosition = ArrayUtils.randomItem([...frontier]);
 				block.push(nextPosition);
 				unassignedPositions.delete(nextPosition);
 			}
