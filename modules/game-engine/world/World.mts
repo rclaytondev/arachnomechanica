@@ -21,6 +21,7 @@ import { SlopeTile } from "../../tiles/SlopeTile.mjs";
 import { TilePanels } from "../../tiles/TilePanels.mjs";
 import { StaticEntities } from "./StaticEntity.mjs";
 import { DeathParticle } from "../../entities/particles/DeathParticle.mjs";
+import { StartScreen } from "../../user-interface/StartScreen.mjs";
 
 export type TileWithPosition = { position: Vector, tile: Tile };
 
@@ -30,7 +31,7 @@ export class World {
 	tilePanels: TilePanels = new TilePanels();
 	entities: Entities = new Entities();
 	particles: Particles = new Particles();
-	screen: WorldScreen | null = null;
+	screen: WorldScreen | StartScreen | null = null;
 	worldGenerator: WorldGenerator | null = null;
 	player: Player;
 	staticEntities: StaticEntities = new StaticEntities();

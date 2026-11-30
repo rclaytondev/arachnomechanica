@@ -6,25 +6,53 @@ import { ScreenFade } from "../game-engine/visual-effects/ScreenFade.mjs";
 import { Main } from "../Main.mjs";
 import { Renderable, Renderer } from "../game-engine/world/Renderer.mjs";
 import { World } from "../game-engine/world/World.mjs";
+import { WorldData } from "../constants/GameData.mjs";
+import { START_SCREEN_BACKGROUND } from "../constants/StartScreenBackground.mjs";
 import { WorldScreen } from "./WorldScreen.mjs";
+import { Camera } from "../game-engine/world/Camera.mjs";
+import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 
 export class StartScreen {
 	timeInScreen: number = 0;
 	startedTransitioning: boolean = false;
+	backgroundWorld: World;
+	camera: Camera;
+
+	constructor(canvasIO: CanvasIO) {
+		this.backgroundWorld = new World(false, canvasIO);
+		this.backgroundWorld.entities.delete(this.backgroundWorld.player);
+		const OFFSCREEN_TILES = 30;
+		const worldPart = (
+			START_SCREEN_BACKGROUND
+			.extend("right", OFFSCREEN_TILES)
+			.extend("left", OFFSCREEN_TILES)
+			.extend("up", OFFSCREEN_TILES)
+			.extend("down", OFFSCREEN_TILES)
+		);
+		worldPart.add(this.backgroundWorld, new Vector(0, 0));
+		this.backgroundWorld.tilePanels.partition(this.backgroundWorld.tiles, null);
+
+		const cameraPosition = START_SCREEN_BACKGROUND.tiles.boundingBox().center().multiply(WorldData.TILE_SIZE);
+		this.camera = new Camera(cameraPosition, canvasIO);
+	}
 
 	display(canvasIO: CanvasIO) {
-		canvasIO.fillCanvas(StartScreenData.BACKGROUND_COLOR);
 		canvasIO.ctx.font = StartScreenData.TITLE_FONT;
 		canvasIO.ctx.fillStyle = StartScreenData.TITLE_COLOR;
 		canvasIO.ctx.textAlign = "center";
-		canvasIO.ctx.fillText(StartScreenData.TITLE_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height / 4);
+		canvasIO.ctx.fillText(StartScreenData.TITLE_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height * StartScreenData.TITLE_Y);
 
 		canvasIO.ctx.font = StartScreenData.INSTRUCTIONS_FONT;
 		canvasIO.ctx.fillStyle = StartScreenData.INSTRUCTIONS_COLOR;
 		canvasIO.ctx.textAlign = "center";
-		canvasIO.ctx.fillText(StartScreenData.INSTRUCTIONS_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height * 3/4);
+		canvasIO.ctx.fillText(StartScreenData.INSTRUCTIONS_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height * StartScreenData.INSTRUCTIONS_Y);
 	}
 	render(canvasIO: CanvasIO, renderer: Renderer) {
+		renderer.renderables.push(new Renderable(
+			() => canvasIO.fillCanvas(StartScreenData.BACKGROUND_COLOR),
+			"backgrounds",
+		));
+		this.backgroundWorld.render(canvasIO, this.camera, renderer);
 		renderer.renderables.push(new Renderable(
 			() => this.display(canvasIO),
 			"start-screen-ui",
@@ -32,6 +60,7 @@ export class StartScreen {
 	}
 
 	update(canvasIO: CanvasIO) {
+		this.backgroundWorld.update(canvasIO, this.camera);
 		this.timeInScreen ++;
 		if(
 			this.timeInScreen > StartScreenData.TIME_BEFORE_CONTINUE

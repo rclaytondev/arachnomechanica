@@ -12,7 +12,7 @@ import { canvasIO } from "./CanvasIOInitializer.mjs";
 
 LoadingManager.loaded();
 
-Main.screen = new StartScreen();
+Main.screen = new StartScreen(canvasIO);
 
 canvasIO.attach();
 canvasIO.addEventListeners();

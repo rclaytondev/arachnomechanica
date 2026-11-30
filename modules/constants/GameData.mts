@@ -719,13 +719,15 @@ export class WorldUIData {
 
 export class StartScreenData {
 	static BACKGROUND_COLOR = "rgb(30, 30, 30)";
-	static TITLE_FONT = "100px monospace";
+	static TITLE_FONT = "45px monospace";
 	static TITLE_COLOR = "white";
 	static TITLE_TEXT = "Arachnomechanica";
+	static TITLE_Y = 0.2;
 
-	static INSTRUCTIONS_FONT = "30px monospace";
+	static INSTRUCTIONS_FONT = "18px monospace";
 	static INSTRUCTIONS_COLOR = "white";
 	static INSTRUCTIONS_TEXT = "Press any key to start";
+	static INSTRUCTIONS_Y = 0.3;
 
 	static TIME_BEFORE_CONTINUE = 30;
 }

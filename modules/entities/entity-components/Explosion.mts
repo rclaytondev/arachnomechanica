@@ -6,6 +6,7 @@ import { RandomUtils } from "../../game-utilities/RandomUtils.mjs";
 import { Particle, ParticleSettings } from "../particles/Particle.mjs";
 import { ShakeEffect } from "../../game-engine/visual-effects/ShakeEffect.mjs";
 import { RGB } from "../../game-utilities/RGB.mjs";
+import { WorldScreen } from "../../user-interface/WorldScreen.mjs";
 
 type ExplosionOptions = {
 	visualRadius?: number,
@@ -56,7 +57,9 @@ export class Explosion {
 		this.damage(world);
 	}
 	applyScreenShake(world: World) {
-		world.screen?.visualEffects.effectsList.add(new ShakeEffect(this.screenShakeTime, this.screenShakeIntensity));
+		if(world.screen instanceof WorldScreen) {
+			world.screen.visualEffects.effectsList.add(new ShakeEffect(this.screenShakeTime, this.screenShakeIntensity));
+		}
 	}
 	addParticles(world: World) {
 		const area = Math.PI * this.visualRadius ** 2;

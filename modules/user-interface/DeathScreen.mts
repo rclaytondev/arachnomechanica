@@ -13,7 +13,7 @@ export class DeathScreen extends StaticEntity {
 		return [
 			new Renderable(
 				c => {
-					if(world.screen) {
+					if(world.screen instanceof WorldScreen) {
 						this.display(c, world.screen);
 					}
 				},
@@ -57,7 +57,7 @@ export class DeathScreen extends StaticEntity {
 		if(
 			this.timeOnScreen > DeathScreenData.TIME_BEFORE_CONTINUE
 			&& InputUtils.startedPressingKey(canvasIO)
-			&& world.screen && !world.screen.isTransitioning()
+			&& world.screen instanceof WorldScreen && !world.screen.isTransitioning()
 		) {
 			world.screen.beginDeathTransition(canvasIO);
 		}

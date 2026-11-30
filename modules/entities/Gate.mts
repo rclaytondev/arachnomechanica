@@ -14,6 +14,7 @@ import { BasicTile } from "../tiles/BasicTile.mjs";
 import { RoomEditor } from "../dev/RoomEditor.mjs";
 import { Main } from "../Main.mjs";
 import { Entities } from "../game-engine/world/Entities.mjs";
+import { WorldScreen } from "../user-interface/WorldScreen.mjs";
 
 export class GateController extends StaticEntity {
 	cooldown: number = 0;
@@ -34,7 +35,7 @@ export class GateController extends StaticEntity {
 		const closedBefore = (this.openness === 0 || this.openness === 1);
 		this.openness = GeomUtils.moveTowards(this.openness, this.open ? 1 : 0, GateData.SPEED);
 		const closedNow = (this.openness === 0 || this.openness === 1);
-		if(closedNow && !closedBefore) {
+		if(closedNow && !closedBefore && world.screen instanceof WorldScreen) {
 			world.screen?.visualEffects.effectsList.add(new ShakeEffect(GateData.SCREEN_SHAKE_TIME, GateData.SCREEN_SHAKE_INTENSITY));
 		}
 		this.cooldown --;

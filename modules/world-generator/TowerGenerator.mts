@@ -5,6 +5,7 @@ import { SpawnPoint } from "../entities/special/SpawnPoint.mjs";
 import { OverlayText } from "../game-engine/visual-effects/OverlayText.mjs";
 import { World } from "../game-engine/world/World.mjs";
 import { LevelGenerator } from "../level-generator/LevelGenerator.mjs";
+import { WorldScreen } from "../user-interface/WorldScreen.mjs";
 import { WorldGenerationSegment } from "./WorldGenerationSegment.mjs";
 
 export class TowerGenerator extends WorldGenerationSegment {
@@ -68,7 +69,9 @@ export class TowerGenerator extends WorldGenerationSegment {
 		if(world.player.hitbox.top < -(this.levelsVisited - 1) * TowerGenerator.LEVEL_HEIGHT) {
 			this.levelsVisited ++;
 			const floorText = `${this.levelsVisited.toString().padStart(2, "0")}`;
-			world.screen?.visualEffects.effectsList.add(new OverlayText(`Floor ${floorText}`));
+			if(world.screen instanceof WorldScreen) {
+				world.screen?.visualEffects.effectsList.add(new OverlayText(`Floor ${floorText}`));
+			}
 		}
 	}
 

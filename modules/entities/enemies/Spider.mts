@@ -22,6 +22,7 @@ import { TileWithPosition, World } from "../../game-engine/world/World.mjs";
 import { Enemy, EnemyUtils } from "./Enemy.mjs";
 import { Fireball } from "./Fireball.mjs";
 import { RGB } from "../../game-utilities/RGB.mjs";
+import { WorldScreen } from "../../user-interface/WorldScreen.mjs";
 
 export class PointOnSurface {
 	readonly normal: Direction | Diagonal;
@@ -603,7 +604,7 @@ export class Spider extends RectangularCollideable implements Enemy {
 		}
 	}
 	updateLegs() {
-		const isFarOffscreen = !(this.world.screen?.camera.isVisible(this, SpiderData.LEG_OFFSCREEN_DISTANCE) ?? false);
+		const isFarOffscreen = this.world.screen instanceof WorldScreen && !this.world.screen?.camera.isVisible(this, SpiderData.LEG_OFFSCREEN_DISTANCE);
 		this.legLeft1.update(this, isFarOffscreen);
 		this.legLeft2.update(this, isFarOffscreen);
 		this.legRight1.update(this, isFarOffscreen);

@@ -28,6 +28,7 @@ import { DeathScreen } from "./user-interface/DeathScreen.mjs";
 import { Renderable } from "./game-engine/world/Renderer.mjs";
 import { TileWithPosition, World } from "./game-engine/world/World.mjs";
 import { RGB } from "./game-utilities/RGB.mjs";
+import { WorldScreen } from "./user-interface/WorldScreen.mjs";
 
 type Input = { [key: string]: boolean };
 
@@ -667,12 +668,14 @@ export class Player extends RectangularCollideable {
 	damage() {
 		if(this.invulnerabilityTime < 0) {
 			this.health --;
-			this.world.screen?.visualEffects.effectsList.add(new ScreenFade(
-				PlayerData.DAMAGE_FLASH_TIME,
-				PlayerData.DAMAGE_FLASH_OPACITY, 0,
-				PlayerData.DAMAGE_FLASH_COLOR,
-				"damage-flash",
-			));
+			if(this.world.screen instanceof WorldScreen) {
+				this.world.screen.visualEffects.effectsList.add(new ScreenFade(
+					PlayerData.DAMAGE_FLASH_TIME,
+					PlayerData.DAMAGE_FLASH_OPACITY, 0,
+					PlayerData.DAMAGE_FLASH_COLOR,
+					"damage-flash",
+				));
+			}
 			if(this.health <= 0 && !this.dead) {
 				this.destroy();
 			}
