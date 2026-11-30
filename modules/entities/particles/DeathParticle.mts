@@ -65,7 +65,7 @@ export class DeathParticle extends Particle {
 			-tilePosition.y * WorldData.TILE_SIZE,
 		);
 		const renderer = new Renderer();
-		renderer.renderables.push(...tile.render(tilePosition, tiles, tileBlocks, originalTiles));
+		renderer.renderables.push(...tile.render(tilePosition, originalTiles, tileBlocks));
 		renderer.displayAll(image);
 		return image;
 	}

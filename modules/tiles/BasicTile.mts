@@ -44,7 +44,7 @@ export abstract class BasicTile extends Tile {
 		);
 	}
 
-	abstract render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks, originalTiles: Tiles): Renderable[];
+	abstract render(position: Vector, originalTiles: Tiles, tileBlocks: TileBlocks): Renderable[];
 
 	rayIntersectionDistance(tilePosition: Vector, rayStart: Vector, rayDirection: Vector): number {
 		return GeomUtils.rayIntersectsRectangle(rayStart, rayDirection, Tiles.getTileSquare(tilePosition));

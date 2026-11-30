@@ -120,7 +120,7 @@ export class Tiles extends Grid<Tile> {
 	render(camera: Camera, renderer: Renderer, tileBlocks: TileBlocks, originalTiles: Tiles) {
 		const region = camera.visibleTileRegion(0);
 		for(const position of region.squares()) {
-			for(const renderable of this.get(position).render(position, this, tileBlocks, originalTiles)) {
+			for(const renderable of this.get(position).render(position, originalTiles, tileBlocks)) {
 				renderer.renderables.push(renderable);
 			}
 		}

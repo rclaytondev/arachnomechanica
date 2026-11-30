@@ -17,7 +17,7 @@ export class TowerTile extends BasicTile {
 		super();
 	}
 
-	render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks, originalTiles: Tiles) {
+	render(position: Vector, originalTiles: Tiles, tileBlocks: TileBlocks) {
 		return [
 			new Renderable(c => this.display(c, position), "tile"),
 			new Renderable(c => this.displayPanels(position, c, originalTiles, tileBlocks), "tile-panel"),
