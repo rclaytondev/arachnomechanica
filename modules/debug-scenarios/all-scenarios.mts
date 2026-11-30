@@ -7,6 +7,8 @@ import "../debug-scenarios/gate-adjacent-destruction-test.mjs";
 import "../debug-scenarios/gate-test.mjs";
 import "../debug-scenarios/laser-block-slope-test.mjs";
 import "../debug-scenarios/lizard-adjacent-tile-test.mjs";
+import "../debug-scenarios/lizard-corner-collision-test.mjs";
+import "../debug-scenarios/lizard-slope-corner-collision-test.mjs";
 import "../debug-scenarios/lizard-crush-test.mjs";
 import "../debug-scenarios/lizard-fire-test.mjs";
 import "../debug-scenarios/lizard-head-on-collision-test.mjs";
