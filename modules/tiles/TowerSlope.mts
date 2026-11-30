@@ -26,10 +26,11 @@ export class TowerSlope extends SlopeTile {
 		}[normal];
 	}
 
-	render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
+	render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks, originalTiles: Tiles) {
 		return [
 			new Renderable(c => this.display(c, position), "tile"),
-			new Renderable(c => this.displayAccent(position, c, tiles, tileBlocks), "tile-accent"),
+			new Renderable(c => this.displayPanels(position, c, originalTiles, tileBlocks), "tile-panel"),
+			new Renderable(c => this.displayAccent(position, c, originalTiles), "tile-accent"),
 		];
 	}
 	display(canvasIO: CanvasIO, position: Vector): void {
@@ -38,12 +39,14 @@ export class TowerSlope extends SlopeTile {
 		this.addToPath(position, canvasIO);
 		canvasIO.ctx.fill();
 	}
-	displayAccent(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
+	displayPanels(position: Vector, canvasIO: CanvasIO, tiles: Tiles, tileBlocks: TileBlocks) {
 		if(tileBlocks.isSingleton(position)) {
 			this.displayPanelLines(position, canvasIO);
 		}
 		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles, tileBlocks);
-		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles, null);
+	}
+	displayAccent(position: Vector, canvasIO: CanvasIO, originalTiles: Tiles) {
+		TowerTile.displaySlopedAccent(position, canvasIO, this.normal, originalTiles, null);
 	}
 
 	reflect() {

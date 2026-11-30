@@ -50,12 +50,12 @@ export class DeathParticle extends Particle {
 		entity.display(image);
 		return image;
 	}
-	static fromTile(tilePosition: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
-		const image = DeathParticle.imageFromTile(tilePosition, tiles, tileBlocks);
+	static fromTile(tilePosition: Vector, tiles: Tiles, tileBlocks: TileBlocks, originalTiles: Tiles) {
+		const image = DeathParticle.imageFromTile(tilePosition, tiles, tileBlocks, originalTiles);
 		const center = tilePosition.add(0.5, 0.5).multiply(WorldData.TILE_SIZE);
 		return new DeathParticle(image, center);
 	}
-	static imageFromTile(tilePosition: Vector, tiles: Tiles, tileBlocks: TileBlocks) {
+	static imageFromTile(tilePosition: Vector, tiles: Tiles, tileBlocks: TileBlocks, originalTiles: Tiles) {
 		const tile = tiles.get(tilePosition);
 		const image = new CanvasIO();
 		image.canvas.width = WorldData.TILE_SIZE;
@@ -65,7 +65,7 @@ export class DeathParticle extends Particle {
 			-tilePosition.y * WorldData.TILE_SIZE,
 		);
 		const renderer = new Renderer();
-		renderer.renderables.push(...tile.render(tilePosition, tiles, tileBlocks));
+		renderer.renderables.push(...tile.render(tilePosition, tiles, tileBlocks, originalTiles));
 		renderer.displayAll(image);
 		return image;
 	}

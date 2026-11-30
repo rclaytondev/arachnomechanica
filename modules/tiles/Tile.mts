@@ -10,7 +10,7 @@ import { Tiles } from "../game-engine/world/Tiles.mjs";
 import type { TileBlocks } from "./TileBlocks.mjs";
 
 export abstract class Tile {
-	abstract render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks): Renderable[];
+	abstract render(position: Vector, tiles: Tiles, tileBlocks: TileBlocks, originalTiles: Tiles): Renderable[];
 	abstract display(canvasIO: CanvasIO, position: Vector, tiles: Tiles): void;
 	abstract reflect(): Tile;
 

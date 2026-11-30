@@ -226,7 +226,7 @@ export class RoomEditor {
 	getWorld() {
 		const world = new World(false);
 		for(const [tile, position] of this.room.worldPart.tiles.entries()) {
-			world.tiles.set(position, tile);
+			world.addOriginalTile(position, tile);
 		}
 		for(const entity of this.room.worldPart.entities) {
 			entity.spawn(new Vector(0, 0), world);

@@ -74,7 +74,7 @@ export class Room {
 
 		for(const [direction, position] of this.exitTiles.entries()) {
 			if(direction !== "none" && !exits.has(direction)) {
-				world.addTile(position.add(tileOffset), TowerTile.TOWER_TILE);
+				world.addOriginalTile(position.add(tileOffset), TowerTile.TOWER_TILE);
 				Gate.deleteGateAt(position.add(tileOffset), world.entities);
 			}
 		}
@@ -256,10 +256,10 @@ export class Room {
 		}
 
 		if(firstEmptyBottom < firstEmptyNext) {
-			world.addTile(position.add(firstEmptyBottom, RoomData.SIZE - 1), TowerSlope.SLOPE_UP_RIGHT);
+			world.addOriginalTile(position.add(firstEmptyBottom, RoomData.SIZE - 1), TowerSlope.SLOPE_UP_RIGHT);
 		}
 		if(lastEmptyBottom > lastEmptyNext) {
-			world.addTile(position.add(lastEmptyBottom, RoomData.SIZE - 1), TowerSlope.SLOPE_UP_LEFT);
+			world.addOriginalTile(position.add(lastEmptyBottom, RoomData.SIZE - 1), TowerSlope.SLOPE_UP_LEFT);
 		}
 	}
 }

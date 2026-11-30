@@ -26,6 +26,7 @@ export type TileWithPosition = { position: Vector, tile: Tile };
 
 export class World {
 	tiles: Tiles = new Tiles();
+	originalTiles: Tiles = new Tiles();
 	tileBlocks: TileBlocks = new TileBlocks();
 	entities: Entities = new Entities();
 	particles: Particles = new Particles();
@@ -48,7 +49,7 @@ export class World {
 	render(canvasIO: CanvasIO, camera: Camera, renderer: Renderer) {
 		this.entities.render(camera, renderer);
 		this.staticEntities.render(renderer, this, camera);
-		this.tiles.render(camera, renderer, this.tileBlocks);
+		this.tiles.render(camera, renderer, this.tileBlocks, this.originalTiles);
 		this.particles.render(renderer);
 
 		renderer.renderables.push(new Renderable(
@@ -130,12 +131,16 @@ export class World {
 	destroyTile(position: Vector) {
 		const tile = this.tiles.get(position);
 		if(tile !== EmptyTile.EMPTY) {
-			this.particles.add(DeathParticle.fromTile(position, this.tiles, this.tileBlocks), this);
+			this.particles.add(DeathParticle.fromTile(position, this.tiles, this.tileBlocks, this.originalTiles), this);
 		}
 		this.tiles.set(position, EmptyTile.EMPTY);
 	}
 	addTile(position: Vector, tile: Tile) {
 		this.tiles.set(position, tile);
+	}
+	addOriginalTile(position: Vector, tile: Tile) {
+		this.addTile(position, tile);
+		this.originalTiles.set(position, tile);
 	}
 	removeTile(position: Vector) {
 		this.tiles.set(position, EmptyTile.EMPTY);
