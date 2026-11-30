@@ -53,11 +53,11 @@ export class Entities<EntityType extends Entity = Entity> extends BoundingBoxStr
 		}
 		return result;
 	}
-	rectIntersectionDistance(rect: Rectangle, direction: Direction, maxDistance: number, collides: (entity: Collideable) => boolean) {
+	rectIntersectionDistance(rect: Rectangle, direction: Direction, maxDistance: number, collides: (entity: Collideable) => boolean, strict: boolean = false) {
 		const searchRegion = Rectangle.boundingBox([rect, rect.translate(Vector.unit(direction).multiply(maxDistance))]);
 		const entities = this.possiblyIntersecting(searchRegion);
 		const hitboxes = [...entities].filter(e => e instanceof Collideable && collides(e) && e.tangible).flatMap(e => (e as unknown as Collideable).hitboxes());
-		const distances = hitboxes.map(h => GeomUtils.rectIntersectionDistance(rect, direction, h));
+		const distances = hitboxes.map(h => GeomUtils.rectIntersectionDistance(rect, direction, h, strict));
 		return Math.min(maxDistance, ...distances);
 	}
 

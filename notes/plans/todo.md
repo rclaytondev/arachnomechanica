@@ -18,7 +18,7 @@ Features to add to improve game feel:
 	- [x] Some enemies have undesirable behavior in certain specific rooms. To fix this, designate some rooms as being unable to spawn in the presence of certain enemy types.
 	- [x] Spikeball spawners only shoot one spikeball at a time, despite the particles indicating they should shoot two.
 	- [ ] Spiders that fall while telegraphing an attack continue to telegraph while falling.
-	- [ ] Lizards can get stuck if there is an obstacle exactly at the edge of their hitbox.
+	- [x] Lizards can get stuck if there is an obstacle exactly at the edge of their hitbox.
 	- [ ] Sometimes the fading animation plays twice if the player presses multiple keys while the death UI is open.
 	- [ ] Portal particles are visible below the portal if the block underneath it is destroyed.
 	- [ ] The player cannot throw an item when there is a solid tile 1 block above their head.

@@ -6,6 +6,7 @@ import { FireSpawnerSettings } from "../entities/entity-components/FireSpawner.m
 import { GraphicsUtils } from "../game-utilities/GraphicsUtils.mjs";
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { RGB } from "../game-utilities/RGB.mjs";
+import { GameUtils } from "../game-utilities/GameUtils.mjs";
 
 export class WorldData {
 	static TILE_SIZE = 50;
@@ -243,9 +244,9 @@ export class LaserBlockData {
 
 export class LizardData {
 	static SPEED = 3;
-	static LOOKAHEAD_DISTANCE = WorldData.TILE_SIZE * 1/2;
-	static HITBOX_WIDTH = WorldData.TILE_SIZE * 1/2;
-	static LOOKAHEAD_WIDTH = LizardData.HITBOX_WIDTH - 2;
+	static HITBOX_WIDTH = GameUtils.round(WorldData.TILE_SIZE * 1/2, 2);
+	static LOOKAHEAD_DISTANCE = LizardData.HITBOX_WIDTH;
+	static LOOKAHEAD_WIDTH = LizardData.HITBOX_WIDTH;
 	static FIRE_DURATION = 30;
 	static PLAYER_DETECTION_WIDTH = WorldData.TILE_SIZE * 0.5;
 	static TURN_DELAY = 7;

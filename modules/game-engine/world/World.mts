@@ -104,10 +104,10 @@ export class World {
 			maxDistance,
 		);
 	}
-	rectIntersectionDistance(rect: Rectangle, direction: Direction, maxDistance: number, collides: (entity: Entity) => boolean) {
+	rectIntersectionDistance(rect: Rectangle, direction: Direction, maxDistance: number, collides: (entity: Entity) => boolean, strict: boolean = false) {
 		return Math.min(
 			this.tiles.rectIntersectionDistance(rect, direction, maxDistance),
-			this.entities.rectIntersectionDistance(rect, direction, maxDistance, collides),
+			this.entities.rectIntersectionDistance(rect, direction, maxDistance, collides, strict),
 			maxDistance,
 		);
 	}

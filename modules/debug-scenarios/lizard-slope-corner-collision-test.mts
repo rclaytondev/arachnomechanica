@@ -9,7 +9,7 @@ export const lizardSlopeCornerCollisionScenario = new TestScenario("lizard-slope
 	const world = new World(false);
 	world.tiles.set(0, 0, TowerTile.TOWER_TILE);
 	world.tiles.set(0, -2, TowerSlope.SLOPE_UP_RIGHT);
-	const lizard = new Lizard(new Vector(30, 0), "left", 125, 3, world);
+	const lizard = new Lizard(new Vector(40, 0), "left", 125, 3, world);
 	world.entities.add(lizard);
 	lizard.translate(new Vector(0, yOffset - 100 - lizard.hitboxes()[0].bottom));
 	return [world, lizard];

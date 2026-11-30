@@ -203,17 +203,17 @@ export class GeomUtils {
 		}
 		return result;
 	}
-	static rectIntersectionDistance(rect: Rectangle, direction: Direction, target: Rectangle) {
-		if(rect.intersects(target)) { return 0; }
+	static rectIntersectionDistance(rect: Rectangle, direction: Direction, target: Rectangle, strictCrossAxis: boolean = false) {
+		if(rect.interiorIntersects(target) || (!strictCrossAxis && rect.intersects(target))) { return 0; }
 		if(Directions.isHorizontal(direction)) {
-			if(!(rect.bottom > target.y && rect.y < target.bottom)) {
+			if(rect.bottom < target.top || (strictCrossAxis && rect.bottom <= target.top) || rect.top > target.bottom || (strictCrossAxis && rect.top >= target.bottom)) {
 				return Infinity;
 			}
 			const distance = (direction === "right") ? target.x - rect.right : rect.x - target.right;
 			return distance >= 0 ? distance : Infinity;
 		}
 		else {
-			if(!(rect.right > target.x && rect.x < target.right)) {
+			if(rect.right < target.left || (strictCrossAxis && rect.right <= target.left) || rect.left > target.right || (strictCrossAxis && rect.left >= target.right)) {
 				return Infinity;
 			}
 			const distance = (direction === "down") ? target.y - rect.bottom : rect.y - target.bottom;

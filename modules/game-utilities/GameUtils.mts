@@ -18,4 +18,8 @@ export class GameUtils {
 		}
 		return [...visited];
 	}
+
+	static round(num: number, precision: number) {
+		return precision * Math.floor(num / precision);
+	}
 }

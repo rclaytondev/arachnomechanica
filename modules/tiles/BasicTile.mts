@@ -33,7 +33,7 @@ export abstract class BasicTile extends Tile {
 
 	intersects(rect: Rectangle, tilePosition: Vector): boolean {
 		const tileSquare = Tiles.getTileSquare(tilePosition);
-		return rect.intersects(tileSquare);
+		return rect.interiorIntersects(tileSquare);
 	}
 
 	addToPath(position: Vector, canvasIO: CanvasIO) {

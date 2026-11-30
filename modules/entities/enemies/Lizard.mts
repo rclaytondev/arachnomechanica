@@ -283,7 +283,7 @@ export class Lizard extends Collideable implements Enemy {
 		}
 	}
 	updateMotion1Pixel() {
-		const rect = this.lookaheadRectangle(this.direction, LizardData.HITBOX_WIDTH / 2, 1, LizardData.HITBOX_WIDTH - 2);
+		const rect = this.lookaheadRectangle(this.direction, LizardData.HITBOX_WIDTH / 2, 1, LizardData.HITBOX_WIDTH);
 		const collideable = new InvisibleRectangle(rect, this.world);
 		collideable.moveUnit(this.direction, { collides: (o) => o !== this, moveRiders: false, movedObjects: new Set() });
 		const offset = Vector.unit(this.direction);
@@ -322,7 +322,7 @@ export class Lizard extends Collideable implements Enemy {
 	checkForCollisions() {
 		const lookaheadPoint = this.position.add(Vector.unit(this.direction).multiply(LizardData.LOOKAHEAD_DISTANCE));
 		if(this.isObstructed(this.direction) && this.waitingTimer < 0) {
-			const distance = LizardData.HITBOX_WIDTH / 2;
+			const distance = LizardData.HITBOX_WIDTH / 2 + 1;
 			const length = WorldData.TILE_SIZE - distance;
 			const clockwise = Directions.rotateClockwise[this.direction];
 			const counterclockwise = Directions.rotateCounterclockwise[this.direction];
@@ -572,7 +572,7 @@ export class Lizard extends Collideable implements Enemy {
 	}
 	isObstructed(direction: Direction = this.direction, distance: number = LizardData.LOOKAHEAD_DISTANCE, length: number = 1) {
 		const lookaheadRectangle = this.lookaheadRectangle(direction, distance, 1);
-		const obstructedDistance = this.world.rectIntersectionDistance(lookaheadRectangle, direction, length, e => !(e instanceof Player));
+		const obstructedDistance = this.world.rectIntersectionDistance(lookaheadRectangle, direction, length, e => !(e instanceof Player), true);
 		return obstructedDistance < length;
 	}
 	getPointOnBody(distance: number): [Vector, Direction, Joint | "head", Joint | "tail", number, number] {
