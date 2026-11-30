@@ -9,7 +9,6 @@ import { Octant, Octants } from "../game-utilities/Octant.mjs";
 import { Collideable } from "../game-engine/collisions/Collideable.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
 import { Tile } from "./Tile.mjs";
-import { TowerTile } from "./TowerTile.mjs";
 
 export abstract class SlopeTile extends Tile {
 	readonly normal: Diagonal;
@@ -37,10 +36,6 @@ export abstract class SlopeTile extends Tile {
 			-WorldData.TILE_SIZE / 2, WorldData.TILE_SIZE / 2,
 		);
 		canvasIO.ctx.restore();
-	}
-
-	displayPanelLines(position: Vector, canvasIO: CanvasIO) {
-		TowerTile.displaySingletonPanel(position, canvasIO, () => canvasIO.clipPoly(...this.corners(position)), this.normal);
 	}
 
 	contains(point: Vector, tilePosition: Vector) {
