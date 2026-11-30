@@ -22,6 +22,11 @@ Features to add to improve game feel:
 	- [ ] Sometimes the fading animation plays twice if the player presses multiple keys while the death UI is open.
 	- [ ] Portal particles are visible below the portal if the block underneath it is destroyed.
 	- [ ] The player cannot throw an item when there is a solid tile 1 block above their head.
+	- [ ] Lizards get unaligned from the grid when encountering a slope
+	- [ ] Chains can get destroyed during world generation if a trap appears on the tile above it
+	- [ ] Collideables drag objects behind them
+	- [ ] Enemies can move into the next level and get stuck when the level generates in the same position as them
+	- [ ] Lizards can get the tip of their tail stuck in a gate when it closes (but this is kind of silly so maybe worth keeping)
 - [ ] **Graphical improvements**
 	- [ ] Activated lasers should have a crackly lightning appearance
 	- [x] Remove grey particles from unactivated lasers
@@ -39,11 +44,11 @@ Features to add to improve game feel:
 	- [x] Improved tile destruction animations
 	- [ ] Improved telegraph and increased delay on teleporting creature's attack
 	- [x] Chains
-	- [ ] Glowing lights on the tiles next to chains and gates
+	- [x] Glowing lights on the tiles next to chains and gates
 	- [x] Teeth on the lizards
 	- [ ] Improved background (idea: blurred and parallaxed rectangles, with multiple background layers)
 	- [ ] Improve health pickup graphics (make them into a throwable tile with a "+1 HP" effect when you stand on it)
-	- [ ] Lizards become unaligned from the grid when they encounter a slope and turn.
+	- [ ] Improve the start screen (make a world behind it)
 - [x] **Better rooms** - a lot of the older rooms are very boring.
 - [ ] **Movement and input tweaks**
 	- [x] Jumping gives a small amount of horizontal speed
