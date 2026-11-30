@@ -56,7 +56,7 @@ export class Explosion {
 		this.damage(world);
 	}
 	applyScreenShake(world: World) {
-		world.worldScreen?.visualEffects.effectsList.add(new ShakeEffect(this.screenShakeTime, this.screenShakeIntensity));
+		world.screen?.visualEffects.effectsList.add(new ShakeEffect(this.screenShakeTime, this.screenShakeIntensity));
 	}
 	addParticles(world: World) {
 		const area = Math.PI * this.visualRadius ** 2;

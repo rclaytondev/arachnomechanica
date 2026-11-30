@@ -28,8 +28,8 @@ export class TowerGenerator extends WorldGenerationSegment {
 		world.player.hitbox.y = spawnPoint.position.y;
 		world.entities.updatePosition(world.player);
 		world.addEntityIfEmpty(world.player);
-		if(world.worldScreen) {
-			world.worldScreen.camera.position = world.player.hitbox.center();
+		if(world.screen) {
+			world.screen.camera.position = world.player.hitbox.center();
 		}
 	}
 	static nextLevelTileRectangle(levels: number, includeBorder: boolean = false) {
@@ -68,7 +68,7 @@ export class TowerGenerator extends WorldGenerationSegment {
 		if(world.player.hitbox.top < -(this.levelsVisited - 1) * TowerGenerator.LEVEL_HEIGHT) {
 			this.levelsVisited ++;
 			const floorText = `${this.levelsVisited.toString().padStart(2, "0")}`;
-			world.worldScreen?.visualEffects.effectsList.add(new OverlayText(`Floor ${floorText}`));
+			world.screen?.visualEffects.effectsList.add(new OverlayText(`Floor ${floorText}`));
 		}
 	}
 

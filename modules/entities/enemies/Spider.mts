@@ -603,7 +603,7 @@ export class Spider extends RectangularCollideable implements Enemy {
 		}
 	}
 	updateLegs() {
-		const isFarOffscreen = !(this.world.worldScreen?.camera.isVisible(this, SpiderData.LEG_OFFSCREEN_DISTANCE) ?? false);
+		const isFarOffscreen = !(this.world.screen?.camera.isVisible(this, SpiderData.LEG_OFFSCREEN_DISTANCE) ?? false);
 		this.legLeft1.update(this, isFarOffscreen);
 		this.legLeft2.update(this, isFarOffscreen);
 		this.legRight1.update(this, isFarOffscreen);

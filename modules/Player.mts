@@ -667,7 +667,7 @@ export class Player extends RectangularCollideable {
 	damage() {
 		if(this.invulnerabilityTime < 0) {
 			this.health --;
-			this.world.worldScreen?.visualEffects.effectsList.add(new ScreenFade(
+			this.world.screen?.visualEffects.effectsList.add(new ScreenFade(
 				PlayerData.DAMAGE_FLASH_TIME,
 				PlayerData.DAMAGE_FLASH_OPACITY, 0,
 				PlayerData.DAMAGE_FLASH_COLOR,

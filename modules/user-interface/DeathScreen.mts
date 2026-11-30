@@ -13,8 +13,8 @@ export class DeathScreen extends StaticEntity {
 		return [
 			new Renderable(
 				c => {
-					if(world.worldScreen) {
-						this.display(c, world.worldScreen);
+					if(world.screen) {
+						this.display(c, world.screen);
 					}
 				},
 				"overlay-text",
@@ -57,9 +57,9 @@ export class DeathScreen extends StaticEntity {
 		if(
 			this.timeOnScreen > DeathScreenData.TIME_BEFORE_CONTINUE
 			&& InputUtils.startedPressingKey(canvasIO)
-			&& world.worldScreen && !world.worldScreen.isTransitioning()
+			&& world.screen && !world.screen.isTransitioning()
 		) {
-			world.worldScreen.beginDeathTransition(canvasIO);
+			world.screen.beginDeathTransition(canvasIO);
 		}
 	}
 

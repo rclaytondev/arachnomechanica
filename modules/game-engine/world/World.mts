@@ -30,7 +30,7 @@ export class World {
 	tilePanels: TilePanels = new TilePanels();
 	entities: Entities = new Entities();
 	particles: Particles = new Particles();
-	worldScreen: WorldScreen | null = null;
+	screen: WorldScreen | null = null;
 	worldGenerator: WorldGenerator | null = null;
 	player: Player;
 	staticEntities: StaticEntities = new StaticEntities();

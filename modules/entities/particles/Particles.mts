@@ -16,11 +16,11 @@ export class Particles {
 	}
 
 	shouldAdd(particle: Particle, world: World) {
-		if(!world.worldScreen) { return true; }
-		const distanceX = MathUtils.dist(particle.position.x, world.worldScreen.camera.position.x);
-		const distanceY = MathUtils.dist(particle.position.y, world.worldScreen.camera.position.y);
-		const width = world.worldScreen.camera.width();
-		const height = world.worldScreen.camera.width();
+		if(!world.screen) { return true; }
+		const distanceX = MathUtils.dist(particle.position.x, world.screen.camera.position.x);
+		const distanceY = MathUtils.dist(particle.position.y, world.screen.camera.position.y);
+		const width = world.screen.camera.width();
+		const height = world.screen.camera.width();
 		return (
 			distanceX < width / 2 + PlayerData.MAX_X_VELOCITY * particle.lifetime()
 			&& distanceY < height / 2 + WorldData.PARTICLE_RENDER_DISTANCE_Y * particle.lifetime()

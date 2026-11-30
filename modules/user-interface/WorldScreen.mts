@@ -24,7 +24,7 @@ export class WorldScreen {
 
 	constructor(world: World, canvasIO: CanvasIO) {
 		this.world = world;
-		this.world.worldScreen = this;
+		this.world.screen = this;
 		this.camera = new Camera(new Vector(0, 0), canvasIO);
 		this.initializeCamera();
 	}
@@ -52,7 +52,7 @@ export class WorldScreen {
 
 	resetWorld(canvasIO: CanvasIO) {
 		this.world = new World(true, canvasIO);
-		this.world.worldScreen = this;
+		this.world.screen = this;
 		this.initializeCamera();
 	}
 	initializeCamera() {
