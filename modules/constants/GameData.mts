@@ -288,6 +288,10 @@ export class LizardData {
 	static HEAD_HEIGHT = WorldData.TILE_SIZE * 0.3;
 	static HEAD_OFFSET = -WorldData.TILE_SIZE * 0.5;
 	static MOUTH_LENGTH = WorldData.TILE_SIZE;
+	static TOOTH_WIDTH = WorldData.TILE_SIZE * 0.12;
+	static TOOTH_DEPTHS = [WorldData.TILE_SIZE * 0.15, WorldData.TILE_SIZE * 0.15, WorldData.TILE_SIZE * 0.08];
+	static TOOTH_DISTANCES_LEFT = [0.35, 0.65];
+	static TOOTH_DISTANCES_RIGHT = [0.15, 0.45, 0.8];
 	static MOUTH_SPEED_OPENING = 2;
 	static MOUTH_SPEED_CLOSING = 3;
 	static MAX_MOUTH_ANGLE = 15;

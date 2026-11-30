@@ -40,7 +40,7 @@ Features to add to improve game feel:
 	- [ ] Improved telegraph and increased delay on teleporting creature's attack
 	- [x] Chains
 	- [ ] Glowing lights on the tiles next to chains and gates
-	- [ ] Teeth on the lizards (low priority - lizards already look great)
+	- [x] Teeth on the lizards
 	- [ ] Improved background (idea: blurred and parallaxed rectangles, with multiple background layers)
 	- [ ] Improve health pickup graphics (make them into a throwable tile with a "+1 HP" effect when you stand on it)
 	- [ ] Lizards become unaligned from the grid when they encounter a slope and turn.

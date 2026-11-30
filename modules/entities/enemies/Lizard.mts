@@ -184,25 +184,68 @@ export class Lizard extends Collideable implements Enemy {
 		canvasIO.ctx.translate(this.position.x, this.position.y);
 		canvasIO.ctx.rotate(this.headAngle - Math.PI / 2);
 	}
+	headSide(whichSide: "left" | "right") {
+		const sign = (whichSide === "left") ? -1 : 1;
+		return new Vector(LizardData.HEAD_WIDTH * sign, LizardData.HEAD_HEIGHT + LizardData.HEAD_OFFSET);
+	}
+	mouthEnd(whichSide: "left" | "right") {
+		const sign = (whichSide === "left") ? -1 : 1;
+		const mouthEndLeft = new Vector(0, LizardData.HEAD_HEIGHT + LizardData.MOUTH_LENGTH + LizardData.HEAD_OFFSET).rotate(-this.mouthAngle);
+		return new Vector(mouthEndLeft.x * sign, mouthEndLeft.y);
+	}
+	headBack() {
+		return new Vector(0, LizardData.HEAD_OFFSET);
+	}
 	displayHead(canvasIO: CanvasIO) {
-		const mouthEnd = new Vector(0, LizardData.HEAD_HEIGHT + LizardData.MOUTH_LENGTH + LizardData.HEAD_OFFSET).rotate(-this.mouthAngle);
 		canvasIO.ctx.save();
 		this.transformToHead(canvasIO);
 		canvasIO.fillPoly(
-			0, LizardData.HEAD_OFFSET,
-			-LizardData.HEAD_WIDTH, LizardData.HEAD_HEIGHT + LizardData.HEAD_OFFSET,
-			-mouthEnd.x, mouthEnd.y,
-			0, LizardData.HEAD_HEIGHT * 1.5 + LizardData.HEAD_OFFSET,
-			mouthEnd.x, mouthEnd.y,
-			LizardData.HEAD_WIDTH, LizardData.HEAD_HEIGHT + LizardData.HEAD_OFFSET,
+			this.headBack(),
+			this.headSide("left"),
+			this.mouthEnd("left"),
+			new Vector(0, LizardData.HEAD_HEIGHT * 1.5 + LizardData.HEAD_OFFSET),
+			this.mouthEnd("right"),
+			this.headSide("right"),
 		);
 
+		this.displayTeeth(canvasIO);
 
 		if(!EnemyUtils.isFlashing(this)) {
 			canvasIO.ctx.fillStyle = LizardData.EYE_COLOR;
 			canvasIO.fillDiamond(0, LizardData.EYE_Y + LizardData.HEAD_OFFSET, LizardData.EYE_SIZE);
 		}
 
+		canvasIO.ctx.restore();
+	}
+	displayTeeth(canvasIO: CanvasIO) {
+		const mouthEnd = this.mouthEnd("right");
+		const mouthCenter = new Vector(0, LizardData.HEAD_HEIGHT * 1.5 + LizardData.HEAD_OFFSET);
+		canvasIO.ctx.save();
+		canvasIO.clipPoly(
+			this.headBack(),
+			this.headSide("left"),
+			this.mouthEnd("left"),
+			this.mouthEnd("right"),
+			this.headSide("right"),
+		);
+		for(const side of [-1, 1]) {
+			const endpoint = new Vector(side * mouthEnd.x, mouthEnd.y);
+			const edge = mouthCenter.subtract(endpoint);
+			const tangent = edge.normalize();
+			const outwardNormal = new Vector(-edge.y, edge.x).normalize().multiply(side);
+			const distances = (side === -1) ? LizardData.TOOTH_DISTANCES_LEFT : LizardData.TOOTH_DISTANCES_RIGHT;
+			for(const [i, distance] of distances.entries()) {
+				const depth = LizardData.TOOTH_DEPTHS[i];
+				const toothCenter = endpoint.add(edge.multiply(distance));
+				const toothBaseOffset = tangent.multiply(LizardData.TOOTH_WIDTH / 2);
+				const toothTip = toothCenter.subtract(outwardNormal.multiply(depth));
+				canvasIO.fillPoly(
+					toothCenter.subtract(toothBaseOffset),
+					toothCenter.add(toothBaseOffset),
+					toothTip,
+				);
+			}
+		}
 		canvasIO.ctx.restore();
 	}
 	displayDebug(canvasIO: CanvasIO) {
