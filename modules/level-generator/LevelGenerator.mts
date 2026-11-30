@@ -45,7 +45,7 @@ export class LevelGenerator {
 		this.addBoundarySlopes(world);
 		this.addBorders(world);
 		this.spawnEntities(entities, world);
-		world.tileBlocks.partitionNewTiles(world.tiles, this.levelTileRectangle(true));
+		world.tilePanels.partitionNewTiles(world.tiles, this.levelTileRectangle(true));
 	}
 
 	generatePath() {

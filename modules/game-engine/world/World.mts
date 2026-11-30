@@ -18,7 +18,7 @@ import { Renderable, Renderer } from "./Renderer.mjs";
 import { Particles } from "../../entities/particles/Particles.mjs";
 import { Debug } from "../../dev/DevMode.mjs";
 import { SlopeTile } from "../../tiles/SlopeTile.mjs";
-import { TileBlocks } from "../../tiles/TileBlocks.mjs";
+import { TilePanels } from "../../tiles/TilePanels.mjs";
 import { StaticEntities } from "./StaticEntity.mjs";
 import { DeathParticle } from "../../entities/particles/DeathParticle.mjs";
 
@@ -27,7 +27,7 @@ export type TileWithPosition = { position: Vector, tile: Tile };
 export class World {
 	tiles: Tiles = new Tiles();
 	originalTiles: Tiles = new Tiles();
-	tileBlocks: TileBlocks = new TileBlocks();
+	tilePanels: TilePanels = new TilePanels();
 	entities: Entities = new Entities();
 	particles: Particles = new Particles();
 	worldScreen: WorldScreen | null = null;
@@ -49,7 +49,7 @@ export class World {
 	render(canvasIO: CanvasIO, camera: Camera, renderer: Renderer) {
 		this.entities.render(camera, renderer);
 		this.staticEntities.render(renderer, this, camera);
-		this.tiles.render(camera, renderer, this.tileBlocks, this.originalTiles);
+		this.tiles.render(camera, renderer, this.tilePanels, this.originalTiles);
 		this.particles.render(renderer);
 
 		renderer.renderables.push(new Renderable(
@@ -131,7 +131,7 @@ export class World {
 	destroyTile(position: Vector) {
 		const tile = this.tiles.get(position);
 		if(tile !== EmptyTile.EMPTY) {
-			this.particles.add(DeathParticle.fromTile(position, this.tiles, this.tileBlocks, this.originalTiles), this);
+			this.particles.add(DeathParticle.fromTile(position, this.tiles, this.tilePanels, this.originalTiles), this);
 		}
 		this.tiles.set(position, EmptyTile.EMPTY);
 	}

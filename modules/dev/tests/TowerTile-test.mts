@@ -1,7 +1,7 @@
 import { assert } from "chai";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { Tiles } from "../../game-engine/world/Tiles.mjs";
-import { TileBlocks } from "../../tiles/TileBlocks.mjs";
+import { TilePanels } from "../../tiles/TilePanels.mjs";
 import { TowerTile } from "../../tiles/TowerTile.mjs";
 
 describe("TowerTile accent geometry", () => {
@@ -12,11 +12,11 @@ describe("TowerTile accent geometry", () => {
 		tiles.set(position, TowerTile.TOWER_TILE);
 		tiles.set(adjacentPosition, TowerTile.TOWER_TILE);
 
-		const tileBlocks = new TileBlocks();
-		tileBlocks.connections.set(position, ["right"]);
-		tileBlocks.connections.set(adjacentPosition, ["left"]);
-		const angleWithConnection = TowerTile.angle(position, "right", "down", false, tiles, tileBlocks);
-		const angleWithoutConnection = TowerTile.angle(position, "right", "down", false, tiles, new TileBlocks());
+		const tilePanels = new TilePanels();
+		tilePanels.connections.set(position, ["right"]);
+		tilePanels.connections.set(adjacentPosition, ["left"]);
+		const angleWithConnection = TowerTile.angle(position, "right", "down", false, tiles, tilePanels);
+		const angleWithoutConnection = TowerTile.angle(position, "right", "down", false, tiles, new TilePanels());
 
 		assert.equal(angleWithConnection, 90);
 		assert.equal(angleWithoutConnection, 0);

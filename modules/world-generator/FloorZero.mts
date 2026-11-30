@@ -33,7 +33,7 @@ export class FloorZero extends WorldGenerationSegment {
 		const extended = FLOOR_ZERO.extend("left", extensionLeft).extend("right", extensionRight);
 
 		extended.add(world, region.getCorner("top-left").add(extensionLeft, 0));
-		world.tileBlocks.partitionNewTiles(world.tiles, region);
+		world.tilePanels.partitionNewTiles(world.tiles, region);
 		this.generated = true;
 	}
 }

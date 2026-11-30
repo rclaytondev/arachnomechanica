@@ -41,7 +41,7 @@ export const showcaseScenario = new TestScenario("showcase-scenario", () => {
 
 	world.tiles.fillRect(Rectangle.fromDimensions(3, -3, 5, 1), TowerTile.TOWER_TILE);
 	world.tiles.fillRect(Rectangle.fromDimensions(3, -1, 1, 3), TowerTile.TOWER_TILE);
-	world.tileBlocks.partition(world.tiles, null);
+	world.tilePanels.partition(world.tiles, null);
 
 	return [world];
 });

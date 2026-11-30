@@ -7,10 +7,10 @@ import { Octants } from "../game-utilities/Octant.mjs";
 import { Collideable } from "../game-engine/collisions/Collideable.mjs";
 import { Renderable } from "../game-engine/world/Renderer.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
-import type { TileBlocks } from "./TileBlocks.mjs";
+import type { TilePanels } from "./TilePanels.mjs";
 
 export abstract class Tile {
-	abstract render(position: Vector, originalTiles: Tiles, tileBlocks: TileBlocks): Renderable[];
+	abstract render(position: Vector, originalTiles: Tiles, tilePanels: TilePanels): Renderable[];
 	abstract display(canvasIO: CanvasIO, position: Vector, tiles: Tiles): void;
 	abstract reflect(): Tile;
 

@@ -14,7 +14,7 @@ export const spiderProjectileScenario = new TestScenario("spider-projectile-scen
 
 	world.tiles.fillRect(Rectangle.fromBounds(0, 2, 8, 9), Platform.PLATFORM);
 	world.tiles.set(-1, 8, TowerTile.TOWER_TILE);
-	world.tileBlocks.partition(world.tiles, null);
+	world.tilePanels.partition(world.tiles, null);
 
 	Spider.spawn(new Vector(-3, 3), world);
 	Spider.spawn(new Vector(-1, 7), world);

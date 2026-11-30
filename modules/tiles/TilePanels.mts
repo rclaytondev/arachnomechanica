@@ -12,7 +12,7 @@ import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Tile } from "./Tile.mjs";
 import { SetUtils } from "../../utils-ts/modules/core-extensions/SetUtils.mjs";
 
-export class TileBlocks {
+export class TilePanels {
 	connections: Grid<Direction[]> = new Grid([]);
 
 	partition(tiles: Tiles, region: Rectangle | null, minSize: number = WorldData.TILE_BLOCK_MIN_SIZE, maxSize: number = WorldData.TILE_BLOCK_MAX_SIZE) {
@@ -126,7 +126,7 @@ export class TileBlocks {
 		this.connections.set(adjacent, [...new Set([...this.connections.get(position), opposite])]);
 	}
 
-	equals(tileBlocks: TileBlocks) {
+	equals(tileBlocks: TilePanels) {
 		return this.connections.equals(tileBlocks.connections, SetUtils.equals);
 	}
 }
