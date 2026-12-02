@@ -23,6 +23,7 @@ import { Spawnable } from "../../level-generator/Spawnable.mjs";
 import { SlopeTile } from "../../tiles/SlopeTile.mjs";
 import { DeathParticle } from "../particles/DeathParticle.mjs";
 import { Enemy, EnemyUtils } from "./Enemy.mjs";
+import { DevMode } from "../../dev/DevMode.mjs";
 
 type Joint = { position: Vector, direction: Direction };
 
@@ -101,6 +102,7 @@ export class Lizard extends Collideable implements Enemy {
 		}
 	}
 	displayJoints(canvasIO: CanvasIO) {
+		if(!DevMode.enabled) { return; }
 		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.JOINT_COLOR;
 		for(const joint of this.joints) {
 			canvasIO.drawArrow(joint.position, 10, joint.direction);
@@ -249,11 +251,13 @@ export class Lizard extends Collideable implements Enemy {
 		canvasIO.ctx.restore();
 	}
 	displayDebug(canvasIO: CanvasIO) {
+		if(!DevMode.enabled) { return; }
 		const hurtbox = this.fireSpawner.hurtbox();
 		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.HURTBOX_COLOR;
 		canvasIO.strokeRect(hurtbox);
 	}
 	displayLookaheadRectangle(canvasIO: CanvasIO) {
+		if(!DevMode.enabled) { return; }
 		const rectangle = this.lookaheadRectangle();
 		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.LOOKAHEAD_COLOR;
 		canvasIO.strokeRect(rectangle);

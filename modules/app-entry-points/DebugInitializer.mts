@@ -29,7 +29,7 @@ if(scenarioName !== null) {
 }
 
 
-if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ENABLED && Main.screen instanceof WorldScreen) {
+if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ENABLED && Main.screen instanceof WorldScreen && DevMode.enabled) {
 	// eslint-disable-next-line no-console
 	console.time("generating chunk");
 	const generator = new LevelGenerator(new Vector(0, 0));
@@ -41,7 +41,7 @@ if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ENABLED && Main.screen instanceof W
 	debugger;
 }
 
-if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS !== 0) {
+if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS !== 0 && DevMode.enabled) {
 	// eslint-disable-next-line no-console
 	console.log(LevelGenerator.roomFrequencies(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS));
 	// eslint-disable-next-line no-debugger

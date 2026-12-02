@@ -9,6 +9,7 @@ import { DeathParticle } from "../../entities/particles/DeathParticle.mjs";
 import { Entity } from "../world/Entity.mjs";
 
 import { CollisionEvent } from "./CollisionEvent.mjs";
+import { DevMode } from "../../dev/DevMode.mjs";
 
 
 export type MoveOptions = {
@@ -215,6 +216,7 @@ export abstract class Collideable extends Entity {
 	}
 
 	displayHitboxes(canvasIO: CanvasIO) {
+		if(!DevMode.enabled) { return; }
 		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.HITBOX_COLOR;
 		for(const hitbox of this.hitboxes()) {
 			canvasIO.strokeRect(hitbox);

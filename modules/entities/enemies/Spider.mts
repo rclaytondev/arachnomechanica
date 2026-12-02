@@ -23,6 +23,7 @@ import { Enemy, EnemyUtils } from "./Enemy.mjs";
 import { Fireball } from "./Fireball.mjs";
 import { RGB } from "../../game-utilities/RGB.mjs";
 import { WorldScreen } from "../../user-interface/WorldScreen.mjs";
+import { DevMode } from "../../dev/DevMode.mjs";
 
 export class PointOnSurface {
 	readonly normal: Direction | Diagonal;
@@ -545,7 +546,7 @@ export class Spider extends RectangularCollideable implements Enemy {
 		const position = this.hitbox.center();
 		canvasIO.ctx.translate(position.x, position.y);
 		canvasIO.ctx.rotate(-this.angle);
-		if(this.seesPlayer() && DEV_MODE_SETTINGS.SPIDERS.VISUALIZE) {
+		if(this.seesPlayer() && DEV_MODE_SETTINGS.SPIDERS.VISUALIZE && DevMode.enabled) {
 			canvasIO.ctx.fillStyle = "green";
 		}
 		canvasIO.fillRegularPoly(new Vector(0, 0), SpiderData.SIZE / 2, 6);
@@ -583,7 +584,7 @@ export class Spider extends RectangularCollideable implements Enemy {
 		this.legRight2.display(this, canvasIO);
 	}
 	displayDebug(canvasIO: CanvasIO): void {
-		if(this.movement instanceof FallingState || this.movement.isFloating(this) || !DEV_MODE_SETTINGS.SPIDERS.VISUALIZE) { return; }
+		if(this.movement instanceof FallingState || this.movement.isFloating(this) || !DEV_MODE_SETTINGS.SPIDERS.VISUALIZE || !DevMode.enabled) { return; }
 		const point = this.movement.pointOnSurface.position;
 		const normalEndpoint = point.add(Vector.unit(this.movement.pointOnSurface.normal).multiply(20));
 		canvasIO.ctx.strokeStyle = "red";

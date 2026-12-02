@@ -10,6 +10,7 @@ import { RandomUtils } from "../../game-utilities/RandomUtils.mjs";
 import { Particle, ParticleSettings } from "../particles/Particle.mjs";
 import { Fireball } from "../enemies/Fireball.mjs";
 import { FirespawnerData } from "../../constants/GameData.mjs";
+import { DevMode } from "../../dev/DevMode.mjs";
 
 export type FireSpawnerSettings = {
 	maxHurtboxSize: number;
@@ -149,6 +150,7 @@ export class FireSpawner {
 		);
 	}
 	displayHurtbox(canvasIO: CanvasIO) {
+		if(!DevMode.enabled) { return; }
 		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.HURTBOX_COLOR;
 		canvasIO.strokeRect(this.hurtbox());
 	}
