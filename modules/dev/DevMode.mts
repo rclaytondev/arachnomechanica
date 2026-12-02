@@ -79,7 +79,7 @@ export class Debug {
 
 	static freeCameraMode = false;
 	static updateFreeCameraMode(camera: Camera) {
-		if(canvasIO?.keys.Enter && !InputUtils.pastKeys.Enter && DEBUG_SETTINGS.FREE_CAMERA_MODE) {
+		if(canvasIO?.keys.Enter && !InputUtils.pastKeys.Enter && DEBUG_SETTINGS.FREE_CAMERA_MODE.ENABLED) {
 			Debug.freeCameraMode = !Debug.freeCameraMode;
 		}
 
