@@ -24,6 +24,7 @@ export class FloorZero extends WorldGenerationSegment {
         const extensionRight = Math.ceil((region.width - width) / 2);
         const extended = FLOOR_ZERO.extend("left", extensionLeft).extend("right", extensionRight);
         extended.add(world, region.getCorner("top-left").add(extensionLeft, 0));
+        world.tilePanels.partitionNewTiles(world.tiles, region);
         this.generated = true;
     }
 }

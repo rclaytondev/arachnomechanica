@@ -1,34 +1,28 @@
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { WorldData } from "../constants/GameData.mjs";
-import { GameUtils } from "../game-utilities/GameUtils.mjs";
-import { Renderable } from "../world/Renderer.mjs";
-import { Tiles } from "../world/Tiles.mjs";
+import { GeomUtils } from "../game-utilities/GeomUtils.mjs";
+import { Renderable } from "../game-engine/world/Renderer.mjs";
+import { Tiles } from "../game-engine/world/Tiles.mjs";
 import { Tile } from "./Tile.mjs";
 export class Platform extends Tile {
     constructor() {
         super();
     }
     static PLATFORM = new Platform();
-    render(position, world) {
-        return [new Renderable(c => this.display(c, position.x, position.y, world), "tile")];
+    render(position, tiles) {
+        return [new Renderable(c => this.display(c, position, tiles), "tile")];
     }
-    display(canvasIO, x, y, world) {
+    display(canvasIO, position, tiles) {
         canvasIO.ctx.fillStyle = WorldData.TILE_COLORS.tower;
-        canvasIO.ctx.fillRect(x * WorldData.TILE_SIZE, y * WorldData.TILE_SIZE, WorldData.TILE_SIZE + 1, 2 * WorldData.TILE_ACCENT_INSET);
-        const platformLeft = (world.tiles.get(x - 1, y) === Platform.PLATFORM);
-        const platformRight = (world.tiles.get(x + 1, y) === Platform.PLATFORM);
+        canvasIO.ctx.fillRect(position.x * WorldData.TILE_SIZE, position.y * WorldData.TILE_SIZE, WorldData.TILE_SIZE + 1, 2 * WorldData.TILE_ACCENT_INSET);
+        const platformLeft = (tiles.get(position.x - 1, position.y) === Platform.PLATFORM);
+        const platformRight = (tiles.get(position.x + 1, position.y) === Platform.PLATFORM);
         const accentStart = platformLeft ? -1 : WorldData.TILE_ACCENT_INSET;
         const accentEnd = WorldData.TILE_SIZE - (platformRight ? -1 : WorldData.TILE_ACCENT_INSET);
-        const accentY = y * WorldData.TILE_SIZE + WorldData.TILE_ACCENT_INSET;
+        const accentY = position.y * WorldData.TILE_SIZE + WorldData.TILE_ACCENT_INSET;
         canvasIO.ctx.strokeStyle = WorldData.TILE_ACCENT_COLOR;
         canvasIO.ctx.lineWidth = WorldData.TILE_ACCENT_THICKNESS;
-        canvasIO.strokeLine(x * WorldData.TILE_SIZE + accentStart, accentY, x * WorldData.TILE_SIZE + accentEnd, accentY);
-    }
-    equals(tile) {
-        return tile instanceof Platform;
-    }
-    copy() {
-        return this;
+        canvasIO.strokeLine(position.x * WorldData.TILE_SIZE + accentStart, accentY, position.x * WorldData.TILE_SIZE + accentEnd, accentY);
     }
     reflect() {
         return this;
@@ -51,7 +45,7 @@ export class Platform extends Tile {
         if (rayDirection.y <= 0) {
             return Infinity;
         }
-        return GameUtils.rayIntersectsHSegment(rayStart, rayDirection, tilePosition.y * WorldData.TILE_SIZE, tilePosition.x * WorldData.TILE_SIZE, (tilePosition.x + 1) * WorldData.TILE_SIZE);
+        return GeomUtils.rayIntersectsHSegment(rayStart, rayDirection, tilePosition.y * WorldData.TILE_SIZE, tilePosition.x * WorldData.TILE_SIZE, (tilePosition.x + 1) * WorldData.TILE_SIZE);
     }
     blocksMovement(tilePosition, collideable, direction, hitboxes) {
         return direction === "down" && hitboxes.some(hitbox => (hitbox.bottom === tilePosition.y * WorldData.TILE_SIZE
@@ -63,7 +57,7 @@ export class Platform extends Tile {
             return Infinity;
         }
         const tileSquare = Tiles.getTileSquare(tilePosition);
-        return GameUtils.rectIntersectionDistance(rect, direction, tileSquare);
+        return GeomUtils.rectIntersectionDistance(rect, direction, tileSquare);
     }
     corners(tilePosition) {
         const rect = Tiles.getTileSquare(tilePosition);

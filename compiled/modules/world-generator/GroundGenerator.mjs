@@ -1,6 +1,6 @@
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { WorldGeneratorData } from "../constants/GameData.mjs";
-import { StoneTile } from "../tiles/StoneTile.mjs";
+import { StoneTile, StoneTileRenderer } from "../tiles/StoneTile.mjs";
 import { FloorZero } from "./FloorZero.mjs";
 import { WorldGenerationSegment } from "./WorldGenerationSegment.mjs";
 export class GroundGenerator extends WorldGenerationSegment {
@@ -14,6 +14,7 @@ export class GroundGenerator extends WorldGenerationSegment {
         return world.player.hitbox.y > ground - WorldGeneratorData.GENERATION_DISTANCE;
     }
     generate(world) {
+        this.generated = true;
         const floorZero = FloorZero.getRegion();
         const y = floorZero.y + WorldGeneratorData.GROUND_OFFSET;
         const rectLeft = Rectangle.fromDimensions(floorZero.right, y, WorldGeneratorData.TOWER_OUTSIDE_WIDTH, WorldGeneratorData.GROUND_DEPTH);
@@ -22,6 +23,9 @@ export class GroundGenerator extends WorldGenerationSegment {
         world.tiles.fillRect(rectLeft, StoneTile.STONE_TILE);
         world.tiles.fillRect(rectRight, StoneTile.STONE_TILE);
         world.tiles.fillRect(rectBelow, StoneTile.STONE_TILE);
+        if (!world.staticEntities.entitiesList.some(e => e instanceof StoneTileRenderer)) {
+            world.staticEntities.add(new StoneTileRenderer()); // REFACTOR: you shouldn't have to add a renderer every time you add stone tiles
+        }
     }
 }
 //# sourceMappingURL=GroundGenerator.mjs.map

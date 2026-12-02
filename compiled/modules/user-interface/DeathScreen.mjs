@@ -1,14 +1,15 @@
 import { DeathScreenData } from "../constants/GameData.mjs";
-import { GameUtils } from "../game-utilities/GameUtils.mjs";
-import { StaticEntity } from "../game-utilities/StaticEntity.mjs";
-import { Renderable } from "../world/Renderer.mjs";
+import { InputUtils } from "../game-utilities/InputUtils.mjs";
+import { StaticEntity } from "../game-engine/world/StaticEntity.mjs";
+import { Renderable } from "../game-engine/world/Renderer.mjs";
+import { WorldScreen } from "./WorldScreen.mjs";
 export class DeathScreen extends StaticEntity {
     timeOnScreen = 0;
     render(world) {
         return [
             new Renderable(c => {
-                if (world.worldScreen) {
-                    this.display(c, world.worldScreen);
+                if (world.screen instanceof WorldScreen) {
+                    this.display(c, world.screen);
                 }
             }, "overlay-text"),
         ];
@@ -37,9 +38,9 @@ export class DeathScreen extends StaticEntity {
     update(world, canvasIO) {
         this.timeOnScreen++;
         if (this.timeOnScreen > DeathScreenData.TIME_BEFORE_CONTINUE
-            && GameUtils.startedPressingKey(canvasIO)
-            && world.worldScreen && !world.worldScreen.isTransitioning()) {
-            world.worldScreen.beginDeathTransition();
+            && InputUtils.startedPressingKey(canvasIO)
+            && world.screen instanceof WorldScreen && !world.screen.isTransitioning()) {
+            world.screen.beginDeathTransition(canvasIO);
         }
     }
     static show(world) {

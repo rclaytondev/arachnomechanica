@@ -207,12 +207,16 @@ export class MathUtils {
         return [...divisorsBelowSqrt, ...divisorsAboveSqrt];
     }
     static binomial(n, k) {
+        let result = MathUtils.permutation(n, k);
+        for (let i = 1; i <= k; i++) {
+            result /= i;
+        }
+        return result;
+    }
+    static permutation(n, k) {
         let result = 1;
         for (let i = n - k + 1; i <= n; i++) {
             result *= i;
-        }
-        for (let i = 1; i <= k; i++) {
-            result /= i;
         }
         return result;
     }
@@ -239,6 +243,9 @@ export class MathUtils {
     }
     static fromDigits(digits) {
         return Number.parseInt(digits.join(""));
+    }
+    static isSquare(n) {
+        return n >= 0 && Math.round(Math.sqrt(n)) ** 2 === n;
     }
 }
 //# sourceMappingURL=MathUtils.mjs.map

@@ -1,8 +1,9 @@
-/* eslint @typescript-eslint/no-unused-vars: 0 */
 export class TileModifier {
     gravity = "normal";
     frictionY = 1;
-    update(tile, world, canvasIO) { }
-    onCollision(tile, collision, world, canvasIO) { }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    update(tile, world) { }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    onCollision(tile, collision) { }
 }
 //# sourceMappingURL=TileModifier.mjs.map

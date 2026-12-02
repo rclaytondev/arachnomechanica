@@ -1,19 +1,17 @@
-import { canvasIO } from "../../utils-ts/modules/CanvasIO.mjs";
 import { GameUtils } from "../game-utilities/GameUtils.mjs";
 import { Main } from "../Main.mjs";
-import { World } from "../world/World.mjs";
-import { WorldScreen } from "../world/WorldScreen.mjs";
 import { LoadingManager } from "./LoadingManager.mjs";
-import "../entities/Spider.mjs";
-import "../entities/Lizard.mjs";
-import "../entities/LaserBlock.mjs";
-import "../entities/SpikeballBlock.mjs";
-import "../entities/TeleportingCreature.mjs";
+import "../entities/enemies/Spider.mjs";
+import "../entities/enemies/Lizard.mjs";
+import "../entities/hazards/LaserBlock.mjs";
+import "../entities/hazards/SpikeballBlock.mjs";
+import "../entities/enemies/TeleportingCreature.mjs";
 import { StartScreen } from "../user-interface/StartScreen.mjs";
+import { canvasIO } from "./CanvasIOInitializer.mjs";
 LoadingManager.loaded();
-const screen = new WorldScreen(new World(true));
-Main.screen = screen;
-Main.screen = new StartScreen();
+Main.screen = new StartScreen(canvasIO);
+canvasIO.attach();
+canvasIO.addEventListeners();
 const FRAMERATE = 60;
 window.setInterval(() => {
     Main.update(canvasIO);

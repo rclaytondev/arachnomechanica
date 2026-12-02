@@ -1,29 +1,18 @@
+import { Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
-import { StoneTileRenderer } from "./StoneTile.mjs";
 export class StoneSlope extends SlopeTile {
-    constructor(shape) {
-        super(shape);
+    static SLOPE_UP_RIGHT = new StoneSlope("up-right");
+    static SLOPE_UP_LEFT = new StoneSlope("up-left");
+    static SLOPE_DOWN_RIGHT = new StoneSlope("down-right");
+    static SLOPE_DOWN_LEFT = new StoneSlope("down-left");
+    constructor(normal) {
+        super(normal);
     }
-    render(tilePosition, world) {
-        const stoneTileRenderer = world.staticEntities.entitiesList.find(e => e instanceof StoneTileRenderer);
-        if (!stoneTileRenderer) {
-            world.staticEntities.entitiesList.push(new StoneTileRenderer());
-        }
-        return [];
-    }
+    render() { return []; }
     display() { }
-    copy() { return this; }
     reflect() {
-        const reflections = {
-            "slope-floor-left": "slope-floor-right",
-            "slope-floor-right": "slope-floor-left",
-            "slope-ceiling-left": "slope-ceiling-right",
-            "slope-ceiling-right": "slope-ceiling-left",
-        };
-        return new StoneSlope(reflections[this.shape]);
-    }
-    equals(tile) {
-        return tile instanceof StoneSlope && tile.shape === this.shape;
+        const reflected = Directions.reflectX[this.normal];
+        return new StoneSlope(reflected);
     }
 }
 //# sourceMappingURL=StoneSlope.mjs.map

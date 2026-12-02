@@ -77,12 +77,16 @@ export class BigintMath {
         return BigintMath.floorSqrt(num) ** 2n === num;
     }
     static binomial(n, k) {
+        let result = BigintMath.permutation(n, k);
+        for (let i = 1n; i <= k; i++) {
+            result /= i;
+        }
+        return result;
+    }
+    static permutation(n, k) {
         let result = 1n;
         for (let i = n - k + 1n; i <= n; i++) {
             result *= i;
-        }
-        for (let i = 1n; i <= k; i++) {
-            result /= i;
         }
         return result;
     }

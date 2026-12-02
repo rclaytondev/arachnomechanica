@@ -1,35 +1,21 @@
-import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
-import { World } from "../world/World.mjs";
-import { Slope, SlopeTile } from "./SlopeTile.mjs";
-import { StoneTileRenderer } from "./StoneTile.mjs";
-import { Tile } from "./Tile.mjs";
+import { Diagonal, Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
+import { SlopeTile } from "./SlopeTile.mjs";
 
 export class StoneSlope extends SlopeTile {
-	constructor(shape: Slope) {
-		super(shape);
+	static SLOPE_UP_RIGHT = new StoneSlope("up-right");
+	static SLOPE_UP_LEFT = new StoneSlope("up-left");
+	static SLOPE_DOWN_RIGHT = new StoneSlope("down-right");
+	static SLOPE_DOWN_LEFT = new StoneSlope("down-left");
+
+	constructor(normal: Diagonal) {
+		super(normal);
 	}
 
-	render(tilePosition: Vector, world: World) {
-		const stoneTileRenderer = world.staticEntities.entitiesList.find(e => e instanceof StoneTileRenderer);
-		if(!stoneTileRenderer) {
-			world.staticEntities.entitiesList.push(new StoneTileRenderer());
-		}
-		return [];
-	}
+	render() { return []; }
 	display() { }
 
-	copy() { return this; }
-
 	reflect() {
-		const reflections: { [key: string]: Slope } = {
-			"slope-floor-left": "slope-floor-right",
-			"slope-floor-right": "slope-floor-left",
-			"slope-ceiling-left": "slope-ceiling-right",
-			"slope-ceiling-right": "slope-ceiling-left",
-		};
-		return new StoneSlope(reflections[this.shape]);
-	}
-	equals(tile: Tile): boolean {
-		return tile instanceof StoneSlope && tile.shape === this.shape;
+		const reflected = Directions.reflectX[this.normal];
+		return new StoneSlope(reflected);
 	}
 }

@@ -35,6 +35,13 @@ export class CanvasIO {
             this.canvas.height = window.innerHeight;
         });
     }
+    setDimensions(width, height) {
+        /* Used as an alternative to CanvasIO.attach, for non-fullscreen canvases. */
+        this.canvas.style.width = `${width}px`;
+        this.canvas.style.height = `${height}px`;
+        this.canvas.width = width;
+        this.canvas.height = height;
+    }
     addEventListeners() {
         this.parentElement.addEventListener("keydown", (event) => {
             this.keys[event.code] = true;
@@ -149,6 +156,16 @@ export class CanvasIO {
         this.ctx.beginPath();
         this.polygon(...coordinates);
         this.ctx.fill();
+    }
+    strokePoly(...coordinates) {
+        this.ctx.beginPath();
+        this.polygon(...coordinates);
+        this.ctx.stroke();
+    }
+    clipPoly(...coordinates) {
+        this.ctx.beginPath();
+        this.polygon(...coordinates);
+        this.ctx.clip();
     }
     circle(x, y, radius) {
         this.ctx.arc(x, y, radius, 0, 2 * Math.PI);
@@ -319,12 +336,4 @@ export class CanvasIO {
         this.ctx.stroke();
     }
 }
-const isBrowser = new Function("try {return this===window;}catch(e){ return false;}");
-let canvasIO = null;
-if (isBrowser()) {
-    canvasIO = new CanvasIO();
-    canvasIO.attach();
-    canvasIO.addEventListeners();
-}
-export { canvasIO as canvasIO };
 //# sourceMappingURL=CanvasIO.mjs.map

@@ -1,9 +1,9 @@
-import { Explosion } from "../../game-utilities/Explosion.mjs";
+import { Explosion } from "../../entities/entity-components/Explosion.mjs";
 import { TileModifier } from "../TileModifier.mjs";
 export class ExplosiveModifier extends TileModifier {
-    onCollision(tile, collision, world, canvasIO) {
+    onCollision(tile) {
         const explosion = new Explosion(tile.hitbox.center());
-        explosion.explode(world, canvasIO);
+        explosion.explode(tile.world);
     }
     displayIcon() {
         // TODO
