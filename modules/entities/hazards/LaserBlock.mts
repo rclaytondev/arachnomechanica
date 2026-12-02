@@ -187,6 +187,7 @@ LoadingManager.onload(() => {
 				EntitySpawner.spawnRequirements.replaceSolid,
 				EntitySpawner.spawnRequirements.atLeast2Empty,
 				EntitySpawner.spawnRequirements.noAdjacentGates,
+				EntitySpawner.spawnRequirements.noVerticallyAdjacentChains,
 				EntitySpawner.spawnRequirements.notOnFloor,
 			],
 			(position, world) => {

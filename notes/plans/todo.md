@@ -23,7 +23,7 @@ Features to add to improve game feel:
 	- [ ] Portal particles are visible below the portal if the block underneath it is destroyed.
 	- [ ] The player cannot throw an item when there is a solid tile 1 block above their head.
 	- [ ] Lizards get unaligned from the grid when encountering a slope
-	- [ ] Chains can get destroyed during world generation if a trap appears on the tile above it
+	- [x] Chains can get destroyed during world generation if a trap appears on the tile above it
 	- [ ] Collideables drag objects behind them
 	- [ ] Enemies can move into the next level and get stuck when the level generates in the same position as them
 	- [ ] Lizards can get the tip of their tail stuck in a gate when it closes (but this is kind of silly so maybe worth keeping)

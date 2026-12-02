@@ -132,4 +132,13 @@ export class Chain extends Entity {
 			this.height * WorldData.TILE_SIZE,
 		);
 	}
+
+	static getChainAt(tilePosition: Vector, world: World) {
+		const square = Tiles.getTileSquare(tilePosition);
+		const entities = [...world.entities.possiblyIntersecting(square)];
+		return entities.find(e => e instanceof Chain && e.boundingBox().intersects(square)) ?? null;
+	}
+	static isChainAt(tilePosition: Vector, world: World) {
+		return Chain.getChainAt(tilePosition, world) !== null;
+	}
 }

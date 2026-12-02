@@ -10,6 +10,7 @@ import { EmptyTile } from "../tiles/EmptyTile.mjs";
 import { Tiles } from "../game-engine/world/Tiles.mjs";
 import { Portal } from "../entities/special/Portal.mjs";
 import { Spawnable } from "./Spawnable.mjs";
+import { Chain } from "../entities/Chain.mjs";
 
 export class EntitySpawner {
 	private static spawnables: Spawnable[] = [];
@@ -107,5 +108,10 @@ export class EntitySpawner {
 			const entities = [...world.entities.possiblyIntersecting(tileSquare)];
 			return !entities.some(e => e instanceof Portal && e.boundingBox().intersects(tileSquare));
 		},
+		noVerticallyAdjacentChains: (position: Vector, world: World) => (
+			!Chain.isChainAt(position, world)
+			&& !Chain.isChainAt(position.add(0, 1), world)
+			&& !Chain.isChainAt(position.add(0, -1), world)
+		),
 	};
 }

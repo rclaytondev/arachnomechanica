@@ -272,6 +272,7 @@ LoadingManager.onload(() => {
 				EntitySpawner.spawnRequirements.replaceSolid,
 				EntitySpawner.spawnRequirements.noAdjacentGates,
 				EntitySpawner.spawnRequirements.atLeast3RectEmpty,
+				EntitySpawner.spawnRequirements.noVerticallyAdjacentChains,
 				SpikeballBlock.canSpawn,
 			],
 			(position: Vector, world: World) => {
