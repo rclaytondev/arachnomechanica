@@ -39,6 +39,12 @@ export class Chain extends Entity {
 	solidBelow() {
 		return this.world.tiles.get(this.tilePosition.add(0, this.height)) instanceof BasicTile;
 	}
+	emptyAtBottom() {
+		return this.world.tiles.get(this.tilePosition.add(0, this.height - 1)) instanceof EmptyTile;
+	}
+	shouldGlowBelow() {
+		return this.solidBelow() && this.emptyAtBottom();
+	}
 	displayEnds(canvasIO: CanvasIO) {
 		const top = this.tilePosition.add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, ChainData.END_OFFSET_Y);
 		canvasIO.ctx.save();
@@ -48,7 +54,7 @@ export class Chain extends Entity {
 		canvasIO.ctx.restore();
 
 
-		if(this.solidBelow()) {
+		if(this.shouldGlowBelow()) {
 			const bottom = this.tilePosition.add(0, this.height).add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, -ChainData.END_OFFSET_Y);
 			canvasIO.ctx.drawImage(ChainData.END_IMAGE, bottom.x - ChainData.END_WIDTH / 2, bottom.y);
 		}
@@ -62,7 +68,7 @@ export class Chain extends Entity {
 		);
 
 
-		if(this.solidBelow()) {
+		if(this.shouldGlowBelow()) {
 			const positionBelow = this.tilePosition.add(0, this.height).add(1/2, 0).multiply(WorldData.TILE_SIZE).add(0, -ChainData.END_GLOW_OFFSET_Y);
 			GraphicsUtils.glowCircle(
 				positionBelow.x, positionBelow.y,
