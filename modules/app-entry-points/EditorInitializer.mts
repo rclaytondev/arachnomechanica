@@ -1,5 +1,5 @@
 import "./Initializer.mjs";
-import { Debug } from "../dev/DevMode.mjs";
+import { DevMode } from "../dev/DevMode.mjs";
 import { Main } from "../Main.mjs";
 import { RoomEditor } from "../dev/RoomEditor.mjs";
 import { Room } from "../level-generator/Room.mjs";
@@ -16,4 +16,4 @@ Main.screen = new RoomEditor(new Room(
 	[],
 	[],
 ));
-Debug.initializeEditor();
+DevMode.initializeEditor();

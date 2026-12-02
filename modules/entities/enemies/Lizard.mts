@@ -5,7 +5,7 @@ import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { GeomUtils } from "../../game-utilities/GeomUtils.mjs";
 import { GraphicsUtils } from "../../game-utilities/GraphicsUtils.mjs";
 import { RandomUtils } from "../../game-utilities/RandomUtils.mjs";
-import { DEBUG_SETTINGS } from "../../dev/DevModeSettings.mjs";
+import { DEV_MODE_SETTINGS } from "../../dev/DevModeSettings.mjs";
 import { World } from "../../game-engine/world/World.mjs";
 import { Rectangle } from "../../../utils-ts/modules/geometry/Rectangle.mjs";
 import { LizardData, RoomData, WorldData } from "../../constants/GameData.mjs";
@@ -101,7 +101,7 @@ export class Lizard extends Collideable implements Enemy {
 		}
 	}
 	displayJoints(canvasIO: CanvasIO) {
-		canvasIO.ctx.strokeStyle = DEBUG_SETTINGS.LIZARDS.JOINT_COLOR;
+		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.JOINT_COLOR;
 		for(const joint of this.joints) {
 			canvasIO.drawArrow(joint.position, 10, joint.direction);
 		}
@@ -250,12 +250,12 @@ export class Lizard extends Collideable implements Enemy {
 	}
 	displayDebug(canvasIO: CanvasIO) {
 		const hurtbox = this.fireSpawner.hurtbox();
-		canvasIO.ctx.strokeStyle = DEBUG_SETTINGS.LIZARDS.HURTBOX_COLOR;
+		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.HURTBOX_COLOR;
 		canvasIO.strokeRect(hurtbox);
 	}
 	displayLookaheadRectangle(canvasIO: CanvasIO) {
 		const rectangle = this.lookaheadRectangle();
-		canvasIO.ctx.strokeStyle = DEBUG_SETTINGS.LIZARDS.LOOKAHEAD_COLOR;
+		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.LOOKAHEAD_COLOR;
 		canvasIO.strokeRect(rectangle);
 	}
 

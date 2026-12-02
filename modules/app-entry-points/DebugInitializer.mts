@@ -2,11 +2,11 @@ import "./Initializer.mjs";
 import "../debug-scenarios/all-scenarios.mjs";
 import { canvasIO } from "./CanvasIOInitializer.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
-import { DEBUG_SETTINGS } from "../dev/DevModeSettings.mjs";
+import { DEV_MODE_SETTINGS } from "../dev/DevModeSettings.mjs";
 import { LevelGenerator } from "../level-generator/LevelGenerator.mjs";
 import { Main } from "../Main.mjs";
 import { WorldScreen } from "../user-interface/WorldScreen.mjs";
-import { Debug } from "../dev/DevMode.mjs";
+import { DevMode } from "../dev/DevMode.mjs";
 import { TestScenario } from "../dev/TestScenario.mjs";
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -18,7 +18,7 @@ if(scenarioName !== null) {
 		world.originalTiles = world.tiles.copy();
 		world.tilePanels.partitionNewTiles(world.tiles, null);
 		Main.screen = new WorldScreen(world, canvasIO);
-		world.player.keyInputs = (() => Debug.getInput(canvasIO));
+		world.player.keyInputs = (() => DevMode.getInput(canvasIO));
 
 		const title = document.querySelector("title")!;
 		title.innerHTML = scenarioName!;
@@ -29,7 +29,7 @@ if(scenarioName !== null) {
 }
 
 
-if(DEBUG_SETTINGS.GENERATOR_VISUALIZATION.ENABLED && Main.screen instanceof WorldScreen) {
+if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ENABLED && Main.screen instanceof WorldScreen) {
 	// eslint-disable-next-line no-console
 	console.time("generating chunk");
 	const generator = new LevelGenerator(new Vector(0, 0));
@@ -41,9 +41,9 @@ if(DEBUG_SETTINGS.GENERATOR_VISUALIZATION.ENABLED && Main.screen instanceof Worl
 	debugger;
 }
 
-if(DEBUG_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS !== 0) {
+if(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS !== 0) {
 	// eslint-disable-next-line no-console
-	console.log(LevelGenerator.roomFrequencies(DEBUG_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS));
+	console.log(LevelGenerator.roomFrequencies(DEV_MODE_SETTINGS.GENERATOR_VISUALIZATION.ROOM_FREQUENCY_TRIALS));
 	// eslint-disable-next-line no-debugger
 	debugger;
 }

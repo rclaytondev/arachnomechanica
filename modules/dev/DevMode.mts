@@ -1,6 +1,6 @@
 import { CanvasIO } from "../../utils-ts/modules/CanvasIO.mjs";
 import { canvasIO } from "../app-entry-points/CanvasIOInitializer.mjs";
-import { DEBUG_SETTINGS } from "./DevModeSettings.mjs";
+import { DEV_MODE_SETTINGS } from "./DevModeSettings.mjs";
 import { ROOMS } from "../constants/Rooms.mjs";
 import { Main } from "../Main.mjs";
 import { RoomEditor } from "./RoomEditor.mjs";
@@ -11,37 +11,37 @@ import { InputUtils } from "../game-utilities/InputUtils.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { GameUtils } from "../game-utilities/GameUtils.mjs";
 
-export class Debug {
+export class DevMode {
 	static recordedRNG: number[] = [];
 	static rngOverrideIndex = 0;
 	static initializeRNGOverride() {
 		const oldRandom = Math.random;
 		Math.random = () => {
-			const result = (Debug.rngOverrideIndex < DEBUG_SETTINGS.RNG.OVERRIDE_VALUES.length)
-				? DEBUG_SETTINGS.RNG.OVERRIDE_VALUES[Debug.rngOverrideIndex]
+			const result = (DevMode.rngOverrideIndex < DEV_MODE_SETTINGS.RNG.OVERRIDE_VALUES.length)
+				? DEV_MODE_SETTINGS.RNG.OVERRIDE_VALUES[DevMode.rngOverrideIndex]
 				: oldRandom();
-			Debug.rngOverrideIndex ++;
-			Debug.recordedRNG.push(result);
+			DevMode.rngOverrideIndex ++;
+			DevMode.recordedRNG.push(result);
 			return result;
 		};
 	}
 	static checkRNGLogging(canvasIO: CanvasIO) {
-		if(DEBUG_SETTINGS.RNG.LOG_KEY != null && canvasIO.keys[DEBUG_SETTINGS.RNG.LOG_KEY]) {
+		if(DEV_MODE_SETTINGS.RNG.LOG_KEY != null && canvasIO.keys[DEV_MODE_SETTINGS.RNG.LOG_KEY]) {
 			// eslint-disable-next-line no-console
-			console.log(Debug.recordedRNG.join(", "));
+			console.log(DevMode.recordedRNG.join(", "));
 			// eslint-disable-next-line no-console
-			console.log(Debug.recordedInput.map(input => JSON.stringify(input)).join(", "));
+			console.log(DevMode.recordedInput.map(input => JSON.stringify(input)).join(", "));
 		}
 	}
 
 	static initializeEditor() {
 		const room = (
-			(typeof DEBUG_SETTINGS.EDITOR.ROOM === "number") ? ROOMS[DEBUG_SETTINGS.EDITOR.ROOM]
-			: (typeof DEBUG_SETTINGS.EDITOR.ROOM === "string") ? ROOMS.find(r => r.name === DEBUG_SETTINGS.EDITOR.ROOM)
+			(typeof DEV_MODE_SETTINGS.EDITOR.ROOM === "number") ? ROOMS[DEV_MODE_SETTINGS.EDITOR.ROOM]
+			: (typeof DEV_MODE_SETTINGS.EDITOR.ROOM === "string") ? ROOMS.find(r => r.name === DEV_MODE_SETTINGS.EDITOR.ROOM)
 			: [...ROOMS].reverse().find(r => !r.name.includes("-reflected") && !r.name.includes("-toggled"))
 		);
 		if(!room) {
-			throw new Error(`Room "${DEBUG_SETTINGS.EDITOR.ROOM}" does not exist.`);
+			throw new Error(`Room "${DEV_MODE_SETTINGS.EDITOR.ROOM}" does not exist.`);
 		}
 
 		// eslint-disable-next-line no-console
@@ -51,23 +51,23 @@ export class Debug {
 
 	static frameTimes: number[] = [];
 	static updateFramerate() {
-		if(!DEBUG_SETTINGS.SHOW_FRAMERATE) { return; }
+		if(!DEV_MODE_SETTINGS.SHOW_FRAMERATE) { return; }
 		const now = Date.now();
-		Debug.frameTimes.push(now);
-		while(Debug.frameTimes[0] < now - 1000) {
-			Debug.frameTimes.shift();
+		DevMode.frameTimes.push(now);
+		while(DevMode.frameTimes[0] < now - 1000) {
+			DevMode.frameTimes.shift();
 		}
 	}
 	static displayFramerate(canvasIO: CanvasIO) {
 		canvasIO.ctx.resetTransform();
-		if(!DEBUG_SETTINGS.SHOW_FRAMERATE) { return; }
+		if(!DEV_MODE_SETTINGS.SHOW_FRAMERATE) { return; }
 		canvasIO.ctx.fillStyle = "red";
 		canvasIO.ctx.textBaseline = "top";
 		canvasIO.ctx.textAlign = "right";
 		canvasIO.ctx.font = "30px monospace";
-		canvasIO.ctx.fillText(`${Debug.frameTimes.length} FPS`, canvasIO.ctx.canvas.width - 10, 0);
+		canvasIO.ctx.fillText(`${DevMode.frameTimes.length} FPS`, canvasIO.ctx.canvas.width - 10, 0);
 	}
-	static displayMouseCoordinates(canvasIO: CanvasIO, camera: Camera, display: boolean = DEBUG_SETTINGS.SHOW_MOUSE_COORDINATES) {
+	static displayMouseCoordinates(canvasIO: CanvasIO, camera: Camera, display: boolean = DEV_MODE_SETTINGS.SHOW_MOUSE_COORDINATES) {
 		if(!display) { return; }
 		canvasIO.ctx.fillStyle = "rgb(200, 200, 200)";
 		const coordinates = canvasIO.mouse.position.subtract(camera.translation()).divide(WorldData.TILE_SIZE).floor();
@@ -79,28 +79,28 @@ export class Debug {
 
 	static freeCameraMode = false;
 	static updateFreeCameraMode(camera: Camera) {
-		if(canvasIO?.keys.Enter && !InputUtils.pastKeys.Enter && DEBUG_SETTINGS.FREE_CAMERA_MODE.ENABLED) {
-			Debug.freeCameraMode = !Debug.freeCameraMode;
+		if(canvasIO?.keys.Enter && !InputUtils.pastKeys.Enter && DEV_MODE_SETTINGS.FREE_CAMERA_MODE.ENABLED) {
+			DevMode.freeCameraMode = !DevMode.freeCameraMode;
 		}
 
 		const keyDirection = canvasIO!.keyDirection(true);
-		if(keyDirection != null && Debug.freeCameraMode) {
-			camera.position = camera.position.add(Vector.gridUnit(keyDirection).multiply(DEBUG_SETTINGS.FREE_CAMERA_MODE.SPEED));
+		if(keyDirection != null && DevMode.freeCameraMode) {
+			camera.position = camera.position.add(Vector.gridUnit(keyDirection).multiply(DEV_MODE_SETTINGS.FREE_CAMERA_MODE.SPEED));
 		}
 	}
 
 
 	static recordedInput: { [key: string]: boolean }[] = [];
 	static getInput(canvasIO: CanvasIO | null) {
-		if(GameUtils.frameCount < DEBUG_SETTINGS.INPUT_RECORD.length) {
-			return DEBUG_SETTINGS.INPUT_RECORD[GameUtils.frameCount];
+		if(GameUtils.frameCount < DEV_MODE_SETTINGS.INPUT_RECORD.length) {
+			return DEV_MODE_SETTINGS.INPUT_RECORD[GameUtils.frameCount];
 		}
 		return canvasIO?.keys ?? {};
 	}
 	static updateInputRecord(canvasIO: CanvasIO) {
 		const keys = Object.keys(canvasIO.keys).filter(k => canvasIO.keys[k]);
-		Debug.recordedInput.push(Object.fromEntries(keys.map(k => [k, true])));
+		DevMode.recordedInput.push(Object.fromEntries(keys.map(k => [k, true])));
 	}
 }
 
-LoadingManager.onload(Debug.initializeRNGOverride);
+LoadingManager.onload(DevMode.initializeRNGOverride);

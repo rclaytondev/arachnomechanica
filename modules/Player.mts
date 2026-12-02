@@ -8,7 +8,7 @@ import { ChainData, DoubleJumpOrbData, ItemData, PlayerData, WorldData } from ".
 import { Chain } from "./entities/Chain.mjs";
 import { DoubleJumpOrb } from "./entities/DoubleJumpOrb.mjs";
 import { EnemyUtils } from "./entities/enemies/Enemy.mjs";
-import { Debug } from "./dev/DevMode.mjs";
+import { DevMode } from "./dev/DevMode.mjs";
 import { Entity } from "./game-engine/world/Entity.mjs";
 import { GeomUtils } from "./game-utilities/GeomUtils.mjs";
 import { GraphicsUtils } from "./game-utilities/GraphicsUtils.mjs";
@@ -548,11 +548,11 @@ export class Player extends RectangularCollideable {
 	}
 	checkMoveInputs() {
 		const keyDirection = (this.forceMoveTime > 0) ? this.forceMoveDir : this.keyDirection;
-		if(keyDirection === "right" && !Debug.freeCameraMode && this.velocity.x < PlayerData.MAX_X_VELOCITY) {
+		if(keyDirection === "right" && !DevMode.freeCameraMode && this.velocity.x < PlayerData.MAX_X_VELOCITY) {
 			this.velocity.x = GeomUtils.moveTowards(this.velocity.x, PlayerData.MAX_X_VELOCITY, PlayerData.HORIZONTAL_ACCELERATION);
 			this.facing = "right";
 		}
-		if(keyDirection === "left" && !Debug.freeCameraMode && this.velocity.x > -PlayerData.MAX_X_VELOCITY) {
+		if(keyDirection === "left" && !DevMode.freeCameraMode && this.velocity.x > -PlayerData.MAX_X_VELOCITY) {
 			this.velocity.x = GeomUtils.moveTowards(this.velocity.x, -PlayerData.MAX_X_VELOCITY, PlayerData.HORIZONTAL_ACCELERATION);
 			this.facing = "left";
 		}

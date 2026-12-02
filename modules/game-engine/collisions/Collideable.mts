@@ -3,7 +3,7 @@ import { Direction, Directions } from "../../../utils-ts/modules/geometry/Direct
 import { Rectangle } from "../../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { HashSet } from "../../../utils-ts/modules/HashSet.mjs";
-import { DEBUG_SETTINGS } from "../../dev/DevModeSettings.mjs";
+import { DEV_MODE_SETTINGS } from "../../dev/DevModeSettings.mjs";
 import { TileWithPosition } from "../world/World.mjs";
 import { DeathParticle } from "../../entities/particles/DeathParticle.mjs";
 import { Entity } from "../world/Entity.mjs";
@@ -215,7 +215,7 @@ export abstract class Collideable extends Entity {
 	}
 
 	displayHitboxes(canvasIO: CanvasIO) {
-		canvasIO.ctx.strokeStyle = DEBUG_SETTINGS.HITBOX_COLOR;
+		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.HITBOX_COLOR;
 		for(const hitbox of this.hitboxes()) {
 			canvasIO.strokeRect(hitbox);
 		}

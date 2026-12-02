@@ -3,7 +3,7 @@ import { Rectangle } from "../../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { WorldData } from "../../constants/GameData.mjs";
 import { WorldBorder } from "../../entities/special/WorldBorder.mjs";
-import { Debug } from "../../dev/DevMode.mjs";
+import { DevMode } from "../../dev/DevMode.mjs";
 import { GeomUtils } from "../../game-utilities/GeomUtils.mjs";
 import { Collideable } from "../collisions/Collideable.mjs";
 import { Entities } from "./Entities.mjs";
@@ -66,12 +66,12 @@ export class Camera {
 		return false;
 	}
 	update(target: Vector, entities: Entities) {
-		if(!Debug.freeCameraMode) {
+		if(!DevMode.freeCameraMode) {
 			const newPosition = GeomUtils.moveVectorTowards(this.position, target, WorldData.CAMERA_SPEED);
 			this.moveCameraIfValid(new Vector(newPosition.x - this.position.x, 0), entities);
 			this.moveCameraIfValid(new Vector(0, newPosition.y - this.position.y), entities);
 		}
-		Debug.updateFreeCameraMode(this);
+		DevMode.updateFreeCameraMode(this);
 	}
 
 	width() {

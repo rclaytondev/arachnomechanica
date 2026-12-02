@@ -2,7 +2,7 @@ import { CanvasIO } from "../../../utils-ts/modules/CanvasIO.mjs";
 import { Direction, Directions } from "../../../utils-ts/modules/geometry/Direction.mjs";
 import { Rectangle } from "../../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
-import { DEBUG_SETTINGS } from "../../dev/DevModeSettings.mjs";
+import { DEV_MODE_SETTINGS } from "../../dev/DevModeSettings.mjs";
 import { Platform } from "../../tiles/Platform.mjs";
 import { Tile } from "../../tiles/Tile.mjs";
 import { World } from "../../game-engine/world/World.mjs";
@@ -149,7 +149,7 @@ export class FireSpawner {
 		);
 	}
 	displayHurtbox(canvasIO: CanvasIO) {
-		canvasIO.ctx.strokeStyle = DEBUG_SETTINGS.LIZARDS.HURTBOX_COLOR;
+		canvasIO.ctx.strokeStyle = DEV_MODE_SETTINGS.LIZARDS.HURTBOX_COLOR;
 		canvasIO.strokeRect(this.hurtbox());
 	}
 

@@ -16,7 +16,7 @@ import { Camera } from "./Camera.mjs";
 import { WorldGenerator } from "../../world-generator/WorldGenerator.mjs";
 import { Renderable, Renderer } from "./Renderer.mjs";
 import { Particles } from "../../entities/particles/Particles.mjs";
-import { Debug } from "../../dev/DevMode.mjs";
+import { DevMode } from "../../dev/DevMode.mjs";
 import { SlopeTile } from "../../tiles/SlopeTile.mjs";
 import { TilePanels } from "../../tiles/TilePanels.mjs";
 import { StaticEntities } from "./StaticEntity.mjs";
@@ -39,7 +39,7 @@ export class World {
 	frameCount: number = 0;
 
 	constructor(enableGeneration: boolean, canvasIO: CanvasIO | null = null) {
-		this.player = new Player(this, () => Debug.getInput(canvasIO));
+		this.player = new Player(this, () => DevMode.getInput(canvasIO));
 		this.entities.add(this.player);
 		if(enableGeneration) {
 			this.worldGenerator = new WorldGenerator();
@@ -65,7 +65,7 @@ export class World {
 			"reset-camera-translation",
 		));
 		renderer.renderables.push(new Renderable(
-			() => Debug.displayMouseCoordinates(canvasIO, camera),
+			() => DevMode.displayMouseCoordinates(canvasIO, camera),
 			"debug-mouse-coordinates",
 		));
 	}

@@ -1,4 +1,4 @@
-export const DEBUG_SETTINGS = {
+export const DEV_MODE_SETTINGS = {
 	SHOW_FRAMERATE: true,
 	SHOW_MOUSE_COORDINATES: true,
 	HITBOX_COLOR: "rgb(0, 128, 255, 0)",

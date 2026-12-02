@@ -5,7 +5,7 @@ import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
 import { HashSet } from "../../../utils-ts/modules/HashSet.mjs";
 import { MathUtils } from "../../../utils-ts/modules/math/MathUtils.mjs";
 import { LoadingManager } from "../../app-entry-points/LoadingManager.mjs";
-import { DEBUG_SETTINGS } from "../../dev/DevModeSettings.mjs";
+import { DEV_MODE_SETTINGS } from "../../dev/DevModeSettings.mjs";
 import { PlayerData, RoomData, SpiderData } from "../../constants/GameData.mjs";
 import { Entity } from "../../game-engine/world/Entity.mjs";
 import { GeomUtils } from "../../game-utilities/GeomUtils.mjs";
@@ -545,7 +545,7 @@ export class Spider extends RectangularCollideable implements Enemy {
 		const position = this.hitbox.center();
 		canvasIO.ctx.translate(position.x, position.y);
 		canvasIO.ctx.rotate(-this.angle);
-		if(this.seesPlayer() && DEBUG_SETTINGS.SPIDERS.VISUALIZE) {
+		if(this.seesPlayer() && DEV_MODE_SETTINGS.SPIDERS.VISUALIZE) {
 			canvasIO.ctx.fillStyle = "green";
 		}
 		canvasIO.fillRegularPoly(new Vector(0, 0), SpiderData.SIZE / 2, 6);
@@ -583,7 +583,7 @@ export class Spider extends RectangularCollideable implements Enemy {
 		this.legRight2.display(this, canvasIO);
 	}
 	displayDebug(canvasIO: CanvasIO): void {
-		if(this.movement instanceof FallingState || this.movement.isFloating(this) || !DEBUG_SETTINGS.SPIDERS.VISUALIZE) { return; }
+		if(this.movement instanceof FallingState || this.movement.isFloating(this) || !DEV_MODE_SETTINGS.SPIDERS.VISUALIZE) { return; }
 		const point = this.movement.pointOnSurface.position;
 		const normalEndpoint = point.add(Vector.unit(this.movement.pointOnSurface.normal).multiply(20));
 		canvasIO.ctx.strokeStyle = "red";
