@@ -2,21 +2,21 @@ import { CanvasIO } from "../../utils-ts/modules/CanvasIO.mjs";
 import { Direction, Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
-import { GateData, RoomData, WorldData } from "../constants/GameData.mjs";
-import { GameUtils } from "../game-utilities/GameUtils.mjs";
-import { Player } from "../Player.mjs";
-import { TileWithPosition, World } from "../world/World.mjs";
-import { RectangularCollideable } from "../game-utilities/physics-engine/RectangularCollideable.mjs";
-import { Tiles } from "../world/Tiles.mjs";
-import { ShakeEffect } from "../game-utilities/visual-effects/ShakeEffect.mjs";
-import { Renderable } from "../world/Renderer.mjs";
-import { Collideable } from "../game-utilities/physics-engine/Collideable.mjs";
-import { StaticEntity } from "../game-utilities/StaticEntity.mjs";
+import { GateData, WorldData } from "../constants/GameData.mjs";
+import { GeomUtils } from "../game-utilities/GeomUtils.mjs";
+import { World } from "../game-engine/world/World.mjs";
+import { RectangularCollideable } from "../game-engine/collisions/RectangularCollideable.mjs";
+import { Tiles } from "../game-engine/world/Tiles.mjs";
+import { ShakeEffect } from "../game-engine/visual-effects/ShakeEffect.mjs";
+import { Renderable } from "../game-engine/world/Renderer.mjs";
+import { StaticEntity } from "../game-engine/world/StaticEntity.mjs";
 import { BasicTile } from "../tiles/BasicTile.mjs";
-import { RoomEditor } from "../RoomEditor.mjs";
+import { RoomEditor } from "../dev/RoomEditor.mjs";
 import { Main } from "../Main.mjs";
+import { Entities } from "../game-engine/world/Entities.mjs";
+import { WorldScreen } from "../user-interface/WorldScreen.mjs";
 
-class GateController extends StaticEntity {
+export class GateController extends StaticEntity {
 	cooldown: number = 0;
 	open: boolean = false;
 	openness: number = 0;
@@ -33,10 +33,10 @@ class GateController extends StaticEntity {
 
 	update(world: World) {
 		const closedBefore = (this.openness === 0 || this.openness === 1);
-		this.openness = GameUtils.moveTowards(this.openness, this.open ? 1 : 0, GateData.SPEED);
+		this.openness = GeomUtils.moveTowards(this.openness, this.open ? 1 : 0, GateData.SPEED);
 		const closedNow = (this.openness === 0 || this.openness === 1);
-		if(closedNow && !closedBefore) {
-			world.worldScreen?.visualEffects.effectsList.add(new ShakeEffect(GateData.SCREEN_SHAKE_TIME, GateData.SCREEN_SHAKE_INTENSITY));
+		if(closedNow && !closedBefore && world.screen instanceof WorldScreen) {
+			world.screen?.visualEffects.effectsList.add(new ShakeEffect(GateData.SCREEN_SHAKE_TIME, GateData.SCREEN_SHAKE_INTENSITY));
 		}
 		this.cooldown --;
 	}
@@ -54,15 +54,16 @@ export class Gate extends RectangularCollideable {
 	lastFrameUpdated: number = -Infinity;
 	openness: number;
 
-	private constructor(hitbox: Rectangle, direction: Direction, toggled: boolean) {
-		super(hitbox);
+	private constructor(hitbox: Rectangle, direction: Direction, toggled: boolean, world: World) {
+		super(hitbox, world);
 		this.direction = direction;
 		this.toggled = toggled;
 		this.openness = toggled ? 0 : 1;
+		this.world = world;
 	}
-	static atTile(tilePosition: Vector, direction: Direction, toggled: boolean) {
+	static atTile(tilePosition: Vector, direction: Direction, toggled: boolean, world: World) {
 		const hitbox = Gate.getPhysicsBox(tilePosition, direction, toggled ? 0 : 1);
-		return new Gate(hitbox, direction, toggled);
+		return new Gate(hitbox, direction, toggled, world);
 	}
 
 	open(gateController: GateController) {
@@ -134,81 +135,106 @@ export class Gate extends RectangularCollideable {
 		}
 		canvasIO.ctx.restore();
 	}
-	update(world: World, canvasIO: CanvasIO) {
-		if(this.lastFrameUpdated !== GameUtils.frameCount - 1) {
-			this.initialize(world.player);
+	update() {
+		if(this.lastFrameUpdated !== this.world.frameCount - 1) {
+			this.initialize();
 		}
-		this.lastFrameUpdated = GameUtils.frameCount;
-		this.checkPlayer(world);
-		this.updateOpenness(world, canvasIO);
-		this.checkAdjacentTiles(world);
+		this.lastFrameUpdated = this.world.frameCount;
+		this.checkPlayer();
+		this.updateOpenness();
+		this.checkAdjacentTiles();
 	}
-	updateOpenness(world: World, canvasIO: CanvasIO) {
-		const target = this.opennessTarget(GateController.getOrInitialize(world));
+	updateOpenness() {
+		const target = this.opennessTarget(GateController.getOrInitialize(this.world));
 		const length = Directions.isHorizontal(this.direction) ? this.hitbox.width : this.hitbox.height;
 		const targetLength = (1 - target) * WorldData.TILE_SIZE;
-		this.extend(targetLength - length, this.direction, world, canvasIO, {});
+		this.extend(targetLength - length, this.direction, {});
 	}
 	fullHitbox() {
 		const length = Directions.isHorizontal(this.direction) ? this.hitbox.width : this.hitbox.height;
 		return this.hitbox.extend(this.direction, WorldData.TILE_SIZE - length);
 	}
-	checkAdjacentTiles(world: World) {
+	checkAdjacentTiles() {
 		if(Main.screen instanceof RoomEditor) { return; }
 		const tilePosition = this.tilePosition();
 		const isGateOrSolid = (position: Vector) => (
-			world.tiles.get(position) instanceof BasicTile || Gate.isGateAt(position, world)
+			this.world.tiles.get(position) instanceof BasicTile || Gate.isGateAt(position, this.world.entities)
 		);
 		const solidBefore = isGateOrSolid(tilePosition.add(Vector.unit(this.direction)));
 		const solidAfter = isGateOrSolid(tilePosition.add(Vector.unit(Directions.opposite[this.direction])));
 		if(!solidBefore || !solidAfter) {
-			world.entities.delete(this);
+			this.destroy(this.hitbox);
 		}
 	}
-	adjacentGates(world: World, x: number, y: number, direction: Direction) {
-		let position = Vector.unit(direction).add(x, y);
+	adjacentGates(direction: Direction) {
+		let position = this.tilePosition().add(Vector.unit(direction));
 		let count = 0;
-		while(Gate.isGateAt(position, world)) {
+		while(Gate.isGateAt(position, this.world.entities)) {
 			count ++;
 			position = position.add(Vector.unit(direction));
 		}
 		return count;
 	}
-	getPlayerSide(world: World, x: number, y: number) {
-		const hitbox = world.player.hitbox;
+	playerInRowOrColumn() {
+		const playerHitbox = this.world.player.hitbox;
+		const { x, y } = this.tilePosition();
+		const tile = Tiles.getTileSquare(new Vector(x, y));
 		if(Directions.isVertical(this.direction)) {
-			const gatesLeft = this.adjacentGates(world, x, y, "left");
-			const gatesRight = this.adjacentGates(world, x, y, "right");
-			const onLeft = (hitbox.right <= (x - gatesLeft) * WorldData.TILE_SIZE - GateData.TOGGLE_DISTANCE);
-			const onRight = (hitbox.x >= (x + gatesRight + 1) * WorldData.TILE_SIZE + GateData.TOGGLE_DISTANCE);
-			return onLeft ? "negative" : (onRight ? "positive" : this.playerSide);
+			const gatesAbove = this.adjacentGates("up");
+			const gatesBelow = this.adjacentGates("down");
+			const groupTop = tile.top - gatesAbove * WorldData.TILE_SIZE;
+			const groupBottom = tile.bottom + gatesBelow * WorldData.TILE_SIZE;
+			return (playerHitbox.bottom >= groupTop && playerHitbox.top <= groupBottom);
 		}
 		else {
-			const gatesAbove = this.adjacentGates(world, x, y, "up");
-			const gatesBelow = this.adjacentGates(world, x, y, "down");
-			const above = hitbox.bottom <= (y - gatesAbove) * WorldData.TILE_SIZE - GateData.TOGGLE_DISTANCE;
-			const below = hitbox.y >= (y + gatesBelow + 1) * WorldData.TILE_SIZE + GateData.TOGGLE_DISTANCE;
-			return above ? "negative" : (below ? "positive" : this.playerSide);
+			const gatesLeft = this.adjacentGates("left");
+			const gatesRight = this.adjacentGates("right");
+			const groupLeft = tile.left - gatesLeft * WorldData.TILE_SIZE;
+			const groupRight = tile.right + gatesRight * WorldData.TILE_SIZE;
+			return (playerHitbox.right >= groupLeft && playerHitbox.left <= groupRight);
 		}
 	}
-	checkPlayer(world: World) {
-		const hitbox = world.player.hitbox;
+	getPlayerSide() {
+		const { x, y } = this.tilePosition();
+		const sameRowOrColumn = this.playerInRowOrColumn();
+		const hitbox = this.world.player.hitbox;
+		if(Directions.isVertical(this.direction)) {
+			const gatesLeft = this.adjacentGates("left");
+			const gatesRight = this.adjacentGates("right");
+			const onLeft = (hitbox.right <= (x - gatesLeft) * WorldData.TILE_SIZE - GateData.TOGGLE_DISTANCE);
+			const onRight = (hitbox.x >= (x + gatesRight + 1) * WorldData.TILE_SIZE + GateData.TOGGLE_DISTANCE);
+			if(sameRowOrColumn) {
+				return onLeft ? "negative" : (onRight ? "positive" : this.playerSide);
+			}
+			else {
+				return this.world.player.hitbox.center().x < this.hitbox.center().x ? "negative" : "positive";
+			}
+		}
+		else {
+			const gatesAbove = this.adjacentGates("up");
+			const gatesBelow = this.adjacentGates("down");
+			const above = hitbox.bottom <= (y - gatesAbove) * WorldData.TILE_SIZE - GateData.TOGGLE_DISTANCE;
+			const below = hitbox.y >= (y + gatesBelow + 1) * WorldData.TILE_SIZE + GateData.TOGGLE_DISTANCE;
+			if(sameRowOrColumn) {
+				return above ? "negative" : (below ? "positive" : this.playerSide);
+			}
+			else {
+				return this.world.player.hitbox.center().y < this.hitbox.center().y ? "negative" : "positive";
+			}
+		}
+	}
+	checkPlayer() {
 		const tilePosition = this.tilePosition();
-		const { x, y } = tilePosition;
-		const sameRowOrColumn = (Directions.isVertical(this.direction)
-			? (hitbox.bottom >= (y + 1 - GateData.HITBOX_SIZE) * WorldData.TILE_SIZE && hitbox.top <= (y + GateData.HITBOX_SIZE) * WorldData.TILE_SIZE)
-			: (hitbox.right >= (x + 1 - GateData.HITBOX_SIZE) * WorldData.TILE_SIZE && hitbox.left <= (x + GateData.HITBOX_SIZE) * WorldData.TILE_SIZE)
-		);
+		const sameRowOrColumn = this.playerInRowOrColumn();
 
-
-		const newSide = this.getPlayerSide(world, x, y);
+		const newSide = this.getPlayerSide();
 		const adjacentTile = tilePosition.add(Vector.unit(
 			(Directions.isVertical(this.direction))
 			? (newSide === "negative" ? "left" : "right")
 			: (newSide === "negative" ? "up" : "down"),
 		));
-		const adjacentGate = Gate.isGateAt(adjacentTile, world);
-		const gateController = GateController.getOrInitialize(world);
+		const adjacentGate = Gate.isGateAt(adjacentTile, this.world.entities);
+		const gateController = GateController.getOrInitialize(this.world);
 		if(newSide !== this.playerSide && sameRowOrColumn && gateController.cooldown <= 0 && !adjacentGate) {
 			gateController.toggleAll();
 			gateController.cooldown = 1 / GateData.SPEED;
@@ -216,74 +242,38 @@ export class Gate extends RectangularCollideable {
 		this.playerSide = newSide;
 	}
 
-	initialize(player: Player) {
+	initialize() {
 		const gate = this.hitbox.center();
 		if(Directions.isVertical(this.direction)) {
-			this.playerSide = player.hitbox.center().x < gate.x ? "negative" : "positive";
+			this.playerSide = this.world.player.hitbox.center().x < gate.x ? "negative" : "positive";
 		}
 		else {
-			this.playerSide = player.hitbox.center().y < gate.y ? "negative" : "positive";
+			this.playerSide = this.world.player.hitbox.center().y < gate.y ? "negative" : "positive";
 		}
-	}
-	copy() {
-		const result = new Gate(this.hitbox, this.direction, this.toggled);
-		result.playerSide = this.playerSide;
-		result.lastFrameUpdated = this.lastFrameUpdated;
-		result.openness = this.openness;
-		return result;
-	}
-	copyAndTranslate(amount: Vector) {
-		const copy = this.copy();
-		copy.hitbox = copy.hitbox.translate(amount);
-		return copy;
-	}
-	reflect(): Gate {
-		const hitbox = Rectangle.fromBounds(
-			RoomData.SIZE * WorldData.TILE_SIZE - this.hitbox.right, RoomData.SIZE * WorldData.TILE_SIZE - this.hitbox.left,
-			this.hitbox.top, this.hitbox.bottom,
-		);
-		return new Gate(hitbox, Directions.reflectX[this.direction], this.toggled);
 	}
 
 	tilePosition() {
 		const center = this.fullHitbox().center();
 		return Tiles.getTileCoordinates(center);
 	}
-	static getGateAt(tilePosition: Vector, world: World) {
+	static getGateAt(tilePosition: Vector, entities: Entities) {
 		const tileRect = Rectangle.square(tilePosition.x, tilePosition.y, 1).scale(WorldData.TILE_SIZE);
-		return [...world.entities.possiblyIntersecting(tileRect)].find(
+		return [...entities.possiblyIntersecting(tileRect)].find(
 			e => e instanceof Gate && e.tilePosition().equals(tilePosition),
 		);
 	}
-	static deleteGateAt(tilePosition: Vector, world: World) {
-		const gate = Gate.getGateAt(tilePosition, world);
+	static deleteGateAt(tilePosition: Vector, entities: Entities) {
+		const gate = Gate.getGateAt(tilePosition, entities);
 		if(gate) {
-			world.entities.delete(gate);
+			entities.delete(gate);
 		}
 	}
-	static isGateAt(tilePosition: Vector, world: World) {
-		return Gate.getGateAt(tilePosition, world) != undefined;
-	}
-	static attachedGates(tilePosition: Vector, world: World) {
-		const attached: Gate[] = [];
-		for(const direction of Directions.DIRECTIONS) {
-			const adjacentPosition = tilePosition.add(Vector.unit(direction));
-			const gate = Gate.getGateAt(adjacentPosition, world);
-			if(gate instanceof Gate && gate.direction === direction) {
-				attached.push(gate);
-			}
-		}
-		return attached;
-	}
-	static destroyNonGateTile(position: Vector, world: World) {
-		const attached = Gate.attachedGates(position, world);
-		if(attached.length === 0) {
-			world.destroyTile(position);
-		}
+	static isGateAt(tilePosition: Vector, entities: Entities) {
+		return Gate.getGateAt(tilePosition, entities) != undefined;
 	}
 
-	canPush(obj: Collideable | TileWithPosition) {
-		return obj instanceof Collideable;
+	canPush() {
+		return true;
 	}
 	canCrush() {
 		return true;

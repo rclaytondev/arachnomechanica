@@ -1,0 +1,85 @@
+import { Rectangle } from "../../../utils-ts/modules/geometry/Rectangle.mjs";
+import { Vector } from "../../../utils-ts/modules/geometry/Vector.mjs";
+import { WorldData } from "../../constants/GameData.mjs";
+import { World } from "../../game-engine/world/World.mjs";
+import { RandomUtils } from "../../game-utilities/RandomUtils.mjs";
+import { Particle, ParticleSettings } from "../particles/Particle.mjs";
+import { ShakeEffect } from "../../game-engine/visual-effects/ShakeEffect.mjs";
+import { RGB } from "../../game-utilities/RGB.mjs";
+import { WorldScreen } from "../../user-interface/WorldScreen.mjs";
+
+type ExplosionOptions = {
+	visualRadius?: number,
+	damageRadius?: number,
+	destructionRadius?: number,
+	particleDensity?: number,
+	particleVelociy?: number,
+	screenShakeIntensity?: number,
+	screenShakeTime?: number,
+	particleSettings?: ParticleSettings
+};
+
+export class Explosion {
+	position: Vector;
+
+	visualRadius: number;
+	damageRadius: number;
+	destructionRadius: number;
+	particleDensity: number;
+	particleVelociy: number;
+	screenShakeIntensity: number;
+	screenShakeTime: number;
+	particleSettings: ParticleSettings;
+
+	constructor(position: Vector, options: ExplosionOptions = {}) {
+		this.position = position;
+
+		this.visualRadius = options.visualRadius ?? 150;
+		this.damageRadius = options.damageRadius ?? this.visualRadius * Math.SQRT1_2;
+		this.destructionRadius = options.destructionRadius ?? 60;
+		this.particleDensity = options.particleDensity ?? 20;
+		this.particleVelociy = options.particleVelociy ?? 5;
+		this.screenShakeIntensity = options.screenShakeIntensity ?? 30;
+		this.screenShakeTime = options.screenShakeTime ?? 7;
+		this.particleSettings = options.particleSettings ?? {
+			color: new RGB(255, 128, 0),
+			size: 7,
+			shape: "circle",
+			sizeDecay: 0.2,
+			opacityDecay: { min: 0.015, max: 0.085 },
+			colorVariance: 40,
+		};
+	}
+
+	explode(world: World) {
+		this.applyScreenShake(world);
+		this.addParticles(world);
+		this.damage(world);
+	}
+	applyScreenShake(world: World) {
+		if(world.screen instanceof WorldScreen) {
+			world.screen.visualEffects.effectsList.add(new ShakeEffect(this.screenShakeTime, this.screenShakeIntensity));
+		}
+	}
+	addParticles(world: World) {
+		const area = Math.PI * this.visualRadius ** 2;
+		const numParticles = Math.floor(area / (WorldData.TILE_SIZE ** 2) * this.particleDensity);
+		for(let i = 0; i < numParticles; i ++) {
+			const position = RandomUtils.randomInCircle(this.position.x, this.position.y, this.visualRadius);
+			const particle = new Particle(position, new Vector(0, 0), this.particleSettings);
+			world.particles.add(particle, world);
+		}
+	}
+	damage(world: World) {
+		world.entities.damage(Rectangle.fromCenter(
+			this.position.x, this.position.y,
+			2 * this.damageRadius,
+			2 * this.damageRadius,
+		));
+		world.tiles.destroy(Rectangle.fromCenter(
+			this.position.x, this.position.y,
+			this.destructionRadius * 2,
+			this.destructionRadius * 2,
+		), world);
+	}
+}

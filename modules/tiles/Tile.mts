@@ -4,16 +4,15 @@ import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { WorldData } from "../constants/GameData.mjs";
 import { Octants } from "../game-utilities/Octant.mjs";
-import { Collideable } from "../game-utilities/physics-engine/Collideable.mjs";
-import { Renderable } from "../world/Renderer.mjs";
-import { World } from "../world/World.mjs";
+import { Collideable } from "../game-engine/collisions/Collideable.mjs";
+import { Renderable } from "../game-engine/world/Renderer.mjs";
+import { Tiles } from "../game-engine/world/Tiles.mjs";
+import type { TilePanels } from "./TilePanels.mjs";
 
 export abstract class Tile {
-	abstract render(position: Vector, world: World): Renderable[];
-	abstract display(canvasIO: CanvasIO, x: number, y: number, world: World): void;
-	abstract copy(): Tile;
+	abstract render(position: Vector, originalTiles: Tiles, tilePanels: TilePanels): Renderable[];
+	abstract display(canvasIO: CanvasIO, position: Vector, tiles: Tiles): void;
 	abstract reflect(): Tile;
-	abstract equals(tile: Tile): boolean;
 
 	abstract angularMotionBlockers(tilePosition: Vector, point: Vector, direction: "clockwise" | "counterclockwise"): (Direction | Diagonal)[];
 	static fullAngularMotionBlockers(tilePosition: Vector, point: Vector) {

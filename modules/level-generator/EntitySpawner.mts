@@ -1,30 +1,27 @@
 import { Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
-import { GameUtils } from "../game-utilities/GameUtils.mjs";
+import { RandomUtils } from "../game-utilities/RandomUtils.mjs";
 import { Gate } from "../entities/Gate.mjs";
 import { BasicTile } from "../tiles/BasicTile.mjs";
-import { World } from "../world/World.mjs";
+import { World } from "../game-engine/world/World.mjs";
 import { ArrayUtils } from "../../utils-ts/modules/core-extensions/ArrayUtils.mjs";
 import { EmptyTile } from "../tiles/EmptyTile.mjs";
-import { Tiles } from "../world/Tiles.mjs";
-import { Portal } from "../entities/Portal.mjs";
+import { Tiles } from "../game-engine/world/Tiles.mjs";
+import { Portal } from "../entities/special/Portal.mjs";
+import { Spawnable } from "./Spawnable.mjs";
+import { Chain } from "../entities/Chain.mjs";
 
 export class EntitySpawner {
-	static entityTypes: ((tileRegion: Rectangle, safeRegion: Rectangle, world: World) => void)[] = [];
-	static mandatoryEntityTypes: ((tileRegion: Rectangle, safeRegion: Rectangle, world: World) => void)[] = [];
-	static registerEntityType(spawnAll: (tileRegion: Rectangle, safeRegion: Rectangle, world: World) => void) {
-		EntitySpawner.entityTypes.push(spawnAll);
-	}
-	static registerMandatoryEntityType(spawnAll: (tileRegion: Rectangle, safeRegion: Rectangle, world: World) => void) {
-		EntitySpawner.mandatoryEntityTypes.push(spawnAll);
+	private static spawnables: Spawnable[] = [];
+	static register(spawnable: Spawnable) {
+		EntitySpawner.spawnables.push(spawnable);
 	}
 
-	static spawnAllEntities(tileRegion: Rectangle, safeRegion: Rectangle, world: World) {
-		const optionalEntities = GameUtils.randomPermutation([...EntitySpawner.entityTypes]).slice(0, 2);
-		for(const spawnAll of [...optionalEntities, ...EntitySpawner.mandatoryEntityTypes]) {
-			spawnAll(tileRegion, safeRegion, world);
-		}
+	static randomizeEntities(numOptional: number = 2) {
+		const optional = EntitySpawner.spawnables.filter(s => s.optional);
+		const mandatory = EntitySpawner.spawnables.filter(s => !s.optional);
+		return [...mandatory, ...RandomUtils.randomPermutation(optional).slice(0, numOptional)];
 	}
 
 
@@ -34,7 +31,7 @@ export class EntitySpawner {
 		let possiblePositions = positions.filter(position => requirements.every(r => r(position, world)));
 		const spawnedPositions: Vector[] = [];
 		while(spawnedPositions.length < amount && possiblePositions.length > 0) {
-			const [position] = GameUtils.randomEvenlySpaced({
+			const [position] = RandomUtils.randomEvenlySpaced({
 				generate: () => ArrayUtils.randomItem(possiblePositions),
 				metric: Vector.dist,
 				amount: 1,
@@ -65,7 +62,7 @@ export class EntitySpawner {
 			Directions.DIRECTIONS.filter(d => world.tiles.get(position.add(Vector.unit(d))) === EmptyTile.EMPTY).length >= 2
 		),
 		noAdjacentGates: (position: Vector, world: World) => (
-			!position.adjacentVectors().some(v => Gate.isGateAt(v, world))
+			!position.adjacentVectors().some(v => Gate.isGateAt(v, world.entities))
 		),
 		atLeastLine3Empty: (position: Vector, world: World) => {
 			for(const direction of Directions.DIRECTIONS) {
@@ -111,5 +108,10 @@ export class EntitySpawner {
 			const entities = [...world.entities.possiblyIntersecting(tileSquare)];
 			return !entities.some(e => e instanceof Portal && e.boundingBox().intersects(tileSquare));
 		},
+		noVerticallyAdjacentChains: (position: Vector, world: World) => (
+			!Chain.isChainAt(position, world)
+			&& !Chain.isChainAt(position.add(0, 1), world)
+			&& !Chain.isChainAt(position.add(0, -1), world)
+		),
 	};
 }
