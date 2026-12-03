@@ -1,42 +1,45 @@
 import { Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
-import { TILE_TYPES } from "../tiles/TileIDs.mjs";
-import { Tiles } from "../game-engine/world/Tiles.mjs";
+import { WorldData } from "../constants/GameData.mjs";
+import { Platform } from "../tiles/Platform.mjs";
+import { SlopeTile } from "../tiles/SlopeTile.mjs";
+import { TowerSlope } from "../tiles/TowerSlope.mjs";
+import { TowerTile } from "../tiles/TowerTile.mjs";
+import { Entities } from "../world/Entities.mjs";
+import { Tiles } from "../world/Tiles.mjs";
 export class WorldPart {
     tiles;
     entities;
-    static parse(tilesData, entitiesData) {
-        const tiles = WorldPart.parseTiles(tilesData);
-        return new WorldPart(tiles, entitiesData);
-    }
     static parseTiles(tilesData) {
         const tiles = new Tiles();
-        for (let y = 0; y < tilesData.length; y++) {
-            for (let x = 0; x < tilesData[y].length; x++) {
-                const tileID = tilesData[y][x];
-                if (tileID < 0 || tileID >= TILE_TYPES.length || tileID % 1 !== 0) {
-                    throw new Error(`Encountered invalid tile ID of${tileID} while parsing tileset.`);
-                }
-                const tile = TILE_TYPES[tileID];
-                tiles.set(x, y, tile);
-            }
+        for (const { x, y, type } of tilesData) {
+            const tile = (type === "solid" ? TowerTile.TOWER_TILE
+                : SlopeTile.isSlope(type) ? new TowerSlope(type)
+                    : Platform.PLATFORM);
+            tiles.set(x, y, tile);
         }
         return tiles;
     }
-    constructor(tiles = new Tiles(), entities = []) {
+    static parse(tilesData, entitiesData) {
+        const tiles = WorldPart.parseTiles(tilesData);
+        const entities = new Entities(entitiesData);
+        return new WorldPart(tiles, entities);
+    }
+    constructor(tiles = new Tiles(), entities = new Entities()) {
         this.tiles = tiles;
         this.entities = entities;
     }
     add(world, tileOffset) {
         for (const [tile, position] of this.tiles.entries()) {
-            world.addOriginalTile(position.add(tileOffset), tile);
+            const copy = tile.copy(); // TODO: remove this (all tiles are singletons now)
+            world.addOriginalTile(position.add(tileOffset), copy);
         }
         for (const entity of this.entities) {
-            entity.spawn(tileOffset, world);
+            world.entities.add(entity.copyAndTranslate(tileOffset.multiply(WorldData.TILE_SIZE)));
         }
     }
     extend(direction, amount) {
         /* Copies the first/last row/column to increase the size by the specified amount. */
-        const copy = new WorldPart(this.tiles.copy(), this.entities);
+        const copy = new WorldPart(this.tiles.copy(), new Entities([...this.entities].map(e => e.copy())));
         const boundingBox = this.tiles.boundingBox();
         if (Directions.isHorizontal(direction)) {
             const sourceX = (direction === "left") ? boundingBox.left : (boundingBox.right - 1);

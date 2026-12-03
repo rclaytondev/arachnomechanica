@@ -1,22 +1,20 @@
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { Gate } from "../entities/Gate.mjs";
-import { TeleportingCreature } from "../entities/enemies/TeleportingCreature.mjs";
-import { TestScenario } from "../dev/TestScenario.mjs";
+import { TeleportingCreature } from "../entities/TeleportingCreature.mjs";
+import { Main } from "../Main.mjs";
 import { TowerTile } from "../tiles/TowerTile.mjs";
-import { World } from "../game-engine/world/World.mjs";
+import { World } from "../world/World.mjs";
+import { WorldScreen } from "../world/WorldScreen.mjs";
 
-export const gateAdjacentDestructionScenario = new TestScenario("gate-adjacent-destruction-scenario", () => {
-	const world = new World(false);
-	world.tiles.set(5, -3, TowerTile.TOWER_TILE);
-	world.tiles.set(7, -3, TowerTile.TOWER_TILE);
-	world.tiles.fillRect(Rectangle.fromDimensions(0, 0, 10, 1), TowerTile.TOWER_TILE);
-	const gate = Gate.atTile(new Vector(6, -3), "right", false, world);
-	world.addEntityIfEmpty(gate);
+const world = new World(false);
+world.tiles.set(5, -3, TowerTile.TOWER_TILE);
+world.tiles.set(7, -3, TowerTile.TOWER_TILE);
+world.tiles.fillRect(Rectangle.fromDimensions(0, 0, 10, 1), TowerTile.TOWER_TILE);
+const gate = Gate.atTile(new Vector(6, -3), "right", false);
+world.addEntityIfEmpty(gate);
 
-	const creature = TeleportingCreature.atTile(new Vector(5, -2), world);
-	world.addEntityIfEmpty(creature);
+const creature = TeleportingCreature.atTile(new Vector(5, -2));
+world.addEntityIfEmpty(creature);
 
-	return [world];
-});
-
+Main.screen = new WorldScreen(world);

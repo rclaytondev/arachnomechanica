@@ -1,7 +1,7 @@
 import { CanvasIO } from "../../utils-ts/modules/CanvasIO.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { BackgroundData } from "../constants/GameData.mjs";
-import { RandomUtils } from "../game-utilities/RandomUtils.mjs";
+import { GameUtils } from "../game-utilities/GameUtils.mjs";
 import { Background } from "./Background.mjs";
 
 export class SkyBackground extends Background {
@@ -26,14 +26,13 @@ export class SkyBackground extends Background {
 			canvasIO.fillCircle(star.x, star.y, BackgroundData.STAR_SIZE);
 		}
 	}
-	update() { }
 
 	initialize(canvasIO: CanvasIO) {
 		const amount = canvasIO.canvas.width * canvasIO.canvas.height * BackgroundData.STAR_DENSITY;
-		this.stars = RandomUtils.randomEvenlySpaced({
+		this.stars = GameUtils.randomEvenlySpaced({
 			generate: () => new Vector(
-				RandomUtils.random(0, canvasIO.canvas.width),
-				RandomUtils.random(0, 1) ** 5 * canvasIO.canvas.height,
+				GameUtils.random(0, canvasIO.canvas.width),
+				GameUtils.random(0, 1) ** 5 * canvasIO.canvas.height,
 			),
 			amount: amount,
 			trials: BackgroundData.STAR_EVENNESS,

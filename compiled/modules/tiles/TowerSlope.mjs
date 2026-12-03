@@ -1,46 +1,38 @@
-import { Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
+import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { WorldData } from "../constants/GameData.mjs";
-import { Renderable } from "../game-engine/world/Renderer.mjs";
+import { Renderable } from "../world/Renderer.mjs";
 import { SlopeTile } from "./SlopeTile.mjs";
 import { TowerTile } from "./TowerTile.mjs";
 export class TowerSlope extends SlopeTile {
-    static SLOPE_UP_RIGHT = new TowerSlope("up-right");
-    static SLOPE_UP_LEFT = new TowerSlope("up-left");
-    static SLOPE_DOWN_RIGHT = new TowerSlope("down-right");
-    static SLOPE_DOWN_LEFT = new TowerSlope("down-left");
-    constructor(normal) {
-        super(normal);
-    }
-    static fromNormal(normal) {
-        return {
-            "up-left": TowerSlope.SLOPE_UP_LEFT,
-            "up-right": TowerSlope.SLOPE_UP_RIGHT,
-            "down-left": TowerSlope.SLOPE_DOWN_LEFT,
-            "down-right": TowerSlope.SLOPE_DOWN_RIGHT,
-        }[normal];
-    }
-    render(position, originalTiles, tilePanels) {
+    render(position, world) {
         return [
-            new Renderable(c => this.display(c, position), "tile"),
-            new Renderable(c => this.displayPanels(position, c, originalTiles, tilePanels), "tile-panel"),
-            new Renderable(c => this.displayAccent(position, c, originalTiles), "tile-accent"),
+            new Renderable(c => this.display(c, position.x, position.y), "tile"),
+            new Renderable(c => this.displayAccent(position, c, world), "tile-accent"),
         ];
     }
-    display(canvasIO, position) {
+    display(canvasIO, x, y) {
         canvasIO.ctx.fillStyle = WorldData.TILE_COLORS["tower"];
         canvasIO.ctx.beginPath();
-        this.addToPath(position, canvasIO);
+        this.addToPath(new Vector(x, y), canvasIO);
         canvasIO.ctx.fill();
     }
-    displayPanels(position, canvasIO, tiles, tilePanels) {
-        TowerTile.displaySlopedAccent(position, canvasIO, this.normal, tiles, tilePanels);
+    displayAccent(position, canvasIO, world) {
+        TowerTile.displaySlopedAccent(position, canvasIO, this.shape, world);
     }
-    displayAccent(position, canvasIO, originalTiles) {
-        TowerTile.displaySlopedAccent(position, canvasIO, this.normal, originalTiles, null);
+    copy() {
+        return new TowerSlope(this.shape);
     }
     reflect() {
-        const reflected = Directions.reflectX[this.normal];
-        return TowerSlope.fromNormal(reflected);
+        const reflections = {
+            "slope-floor-left": "slope-floor-right",
+            "slope-floor-right": "slope-floor-left",
+            "slope-ceiling-left": "slope-ceiling-right",
+            "slope-ceiling-right": "slope-ceiling-left",
+        };
+        return new TowerSlope(reflections[this.shape]);
+    }
+    equals(tile) {
+        return tile instanceof TowerSlope && tile.shape === this.shape;
     }
 }
 //# sourceMappingURL=TowerSlope.mjs.map

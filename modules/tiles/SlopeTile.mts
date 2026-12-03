@@ -4,32 +4,34 @@ import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { MathUtils } from "../../utils-ts/modules/math/MathUtils.mjs";
 import { WorldData } from "../constants/GameData.mjs";
-import { GeomUtils } from "../game-utilities/GeomUtils.mjs";
+import { GameUtils } from "../game-utilities/GameUtils.mjs";
 import { Octant, Octants } from "../game-utilities/Octant.mjs";
-import { Collideable } from "../game-engine/collisions/Collideable.mjs";
-import { Tiles } from "../game-engine/world/Tiles.mjs";
+import { Collideable } from "../game-utilities/physics-engine/Collideable.mjs";
+import { Tiles } from "../world/Tiles.mjs";
 import { Tile } from "./Tile.mjs";
 
-export abstract class SlopeTile extends Tile {
-	readonly normal: Diagonal;
+export type Slope = (typeof WorldData.SLOPES)[number];
 
-	constructor(normal: Diagonal) {
+export abstract class SlopeTile extends Tile {
+	readonly shape: Slope;
+
+	constructor(shape: Slope) {
 		super();
-		this.normal = normal;
+		this.shape = shape;
 	}
 
 
 	addToPath(position: Vector, canvasIO: CanvasIO) {
 		const center = position.add(1/2, 1/2).multiply(WorldData.TILE_SIZE);
 		const angles = {
-			"up-left": 0,
-			"up-right": MathUtils.toRadians(90),
-			"down-left": MathUtils.toRadians(-90),
-			"down-right": MathUtils.toRadians(-180),
+			"slope-floor-right": 0,
+			"slope-floor-left": MathUtils.toRadians(90),
+			"slope-ceiling-right": MathUtils.toRadians(-90),
+			"slope-ceiling-left": MathUtils.toRadians(-180),
 		};
 		canvasIO.ctx.save();
 		canvasIO.ctx.translate(center.x, center.y);
-		canvasIO.ctx.rotate(angles[this.normal]);
+		canvasIO.ctx.rotate(angles[this.shape]);
 		canvasIO.polygon(
 			WorldData.TILE_SIZE / 2, -WorldData.TILE_SIZE / 2,
 			WorldData.TILE_SIZE / 2, WorldData.TILE_SIZE / 2,
@@ -45,16 +47,16 @@ export abstract class SlopeTile extends Tile {
 		}
 
 		const pointInSquare = point.subtract(square.getCorner("top-left"));
-		if(this.normal === "up-right") {
+		if(this.shape === "slope-floor-left") {
 			return pointInSquare.y >= pointInSquare.x;
 		}
-		else if(this.normal === "up-left") {
+		else if(this.shape === "slope-floor-right") {
 			return pointInSquare.y >= WorldData.TILE_SIZE - pointInSquare.x;
 		}
-		else if(this.normal === "down-right") {
+		else if(this.shape === "slope-ceiling-left") {
 			return pointInSquare.y <= WorldData.TILE_SIZE - pointInSquare.x;
 		}
-		else if(this.normal === "down-left") {
+		else if(this.shape === "slope-ceiling-right") {
 			return pointInSquare.y <= pointInSquare.x;
 		}
 		else {
@@ -78,15 +80,15 @@ export abstract class SlopeTile extends Tile {
 		const tileSquare = Tiles.getTileSquare(tilePosition);
 		if(!rect.intersects(tileSquare) || (strict && !rect.interiorIntersects(tileSquare))) { return -Infinity; }
 		const center = tileSquare.center();
-		if(this.normal === "up-right") {
+		if(this.shape === "slope-floor-left") {
 			const corner = rect.getCorner("bottom-left");
 			return center.x + corner.y - center.y - corner.x;
 		}
-		else if(this.normal === "up-left") {
+		else if(this.shape === "slope-floor-right") {
 			const corner = rect.getCorner("bottom-right");
 			return corner.x - (center.x + center.y - corner.y);
 		}
-		else if(this.normal === "down-right") {
+		else if(this.shape === "slope-ceiling-left") {
 			const corner = rect.getCorner("top-left");
 			return center.x + center.y - corner.y - corner.x;
 		}
@@ -98,11 +100,16 @@ export abstract class SlopeTile extends Tile {
 
 	rayIntersectionDistance(tilePosition: Vector, rayStart: Vector, rayDirection: Vector): number {
 		const tileSquare = Tiles.getTileSquare(tilePosition);
-		const endpoints = Directions.DIAGONALS.filter(d => d !== this.normal);
+		const endpoints = ({
+			"slope-floor-left": ["top-left", "bottom-left", "bottom-right"],
+			"slope-floor-right": ["top-right", "bottom-right", "bottom-left"],
+			"slope-ceiling-left": ["top-right", "top-left", "bottom-left"],
+			"slope-ceiling-right": ["top-left", "top-right", "bottom-right"],
+		} as const)[this.shape];
 		return Math.min(
-			GeomUtils.rayIntersectsSegment(rayStart, rayDirection, tileSquare.getCorner(endpoints[0]), tileSquare.getCorner(endpoints[1])),
-			GeomUtils.rayIntersectsSegment(rayStart, rayDirection, tileSquare.getCorner(endpoints[1]), tileSquare.getCorner(endpoints[2])),
-			GeomUtils.rayIntersectsSegment(rayStart, rayDirection, tileSquare.getCorner(endpoints[2]), tileSquare.getCorner(endpoints[0])),
+			GameUtils.rayIntersectsSegment(rayStart, rayDirection, tileSquare.getCorner(endpoints[0]), tileSquare.getCorner(endpoints[1])),
+			GameUtils.rayIntersectsSegment(rayStart, rayDirection, tileSquare.getCorner(endpoints[1]), tileSquare.getCorner(endpoints[2])),
+			GameUtils.rayIntersectsSegment(rayStart, rayDirection, tileSquare.getCorner(endpoints[2]), tileSquare.getCorner(endpoints[0])),
 		);
 	}
 	blocksMovement(tilePosition: Vector, collideable: Collideable, direction: Direction, hitboxes: Rectangle[], newHitboxes: Rectangle[]): boolean {
@@ -134,9 +141,21 @@ export abstract class SlopeTile extends Tile {
 		}
 	}
 
+	static isSlope(value: unknown): value is (typeof WorldData.SLOPES)[number] {
+		return (WorldData.SLOPES as readonly unknown[]).includes(value);
+	}
+
 	corners(tilePosition: Vector) {
 		const tileSquare = Tiles.getTileSquare(tilePosition);
-		const directions = Directions.DIAGONALS.filter(d => d !== this.normal);
-		return directions.map(d => tileSquare.getCorner(d));
+		const topLeft = new Vector(tileSquare.left, tileSquare.top);
+		const topRight = new Vector(tileSquare.right, tileSquare.top);
+		const bottomLeft = new Vector(tileSquare.left, tileSquare.bottom);
+		const bottomRight = new Vector(tileSquare.right, tileSquare.bottom);
+		return ({
+			"slope-floor-left": [topLeft, bottomLeft, bottomRight],
+			"slope-floor-right": [topRight, bottomLeft, bottomRight],
+			"slope-ceiling-left": [topLeft, topRight, bottomLeft],
+			"slope-ceiling-right": [topLeft, topRight, bottomRight],
+		})[this.shape];
 	}
 }

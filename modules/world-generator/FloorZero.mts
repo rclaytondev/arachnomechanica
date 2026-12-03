@@ -2,7 +2,7 @@ import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { LoadingManager } from "../app-entry-points/LoadingManager.mjs";
 import { FLOOR_ZERO, FloorZeroData } from "../constants/FloorZeroData.mjs";
 import { WorldData, WorldGeneratorData } from "../constants/GameData.mjs";
-import { World } from "../game-engine/world/World.mjs";
+import { World } from "../world/World.mjs";
 import { TowerGenerator } from "./TowerGenerator.mjs";
 import { WorldGenerationSegment } from "./WorldGenerationSegment.mjs";
 
@@ -33,7 +33,6 @@ export class FloorZero extends WorldGenerationSegment {
 		const extended = FLOOR_ZERO.extend("left", extensionLeft).extend("right", extensionRight);
 
 		extended.add(world, region.getCorner("top-left").add(extensionLeft, 0));
-		world.tilePanels.partitionNewTiles(world.tiles, region);
 		this.generated = true;
 	}
 }

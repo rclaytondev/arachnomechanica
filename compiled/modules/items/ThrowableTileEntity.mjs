@@ -2,9 +2,9 @@ import { Directions } from "../../utils-ts/modules/geometry/Direction.mjs";
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { ItemData, PlayerData, WorldData } from "../constants/GameData.mjs";
-import { RectangularCollideable } from "../game-engine/collisions/RectangularCollideable.mjs";
+import { RectangularCollideable } from "../game-utilities/physics-engine/RectangularCollideable.mjs";
 import { Player } from "../Player.mjs";
-import { Renderable } from "../game-engine/world/Renderer.mjs";
+import { Renderable } from "../world/Renderer.mjs";
 import { ThrowableTile } from "./ThrowableTile.mjs";
 export class ThrowableTileEntity extends RectangularCollideable {
     modifiers = [];
@@ -13,8 +13,8 @@ export class ThrowableTileEntity extends RectangularCollideable {
     frictionX = ItemData.FRICTION_X;
     frictionY = 1;
     groundedFrictionX = ItemData.GROUNDED_FRICTION_X;
-    constructor(position = new Vector(0, 0), modifiers, world) {
-        super(Rectangle.square(position.x, position.y, WorldData.TILE_SIZE), world);
+    constructor(position = new Vector(0, 0), modifiers) {
+        super(Rectangle.square(position.x, position.y, WorldData.TILE_SIZE));
         this.gravity = ThrowableTileEntity.getGravity(modifiers);
         this.modifiers = modifiers;
         this.frictionY = Math.min(1, ...modifiers.map(m => m.frictionY ?? Infinity));
@@ -34,21 +34,21 @@ export class ThrowableTileEntity extends RectangularCollideable {
     getItem() {
         return new ThrowableTile(this.modifiers);
     }
-    update() {
+    update(world, canvasIO) {
         if (this.velocity.x !== 0) {
-            this.velocity.x *= this.isGrounded() ? this.groundedFrictionX : this.frictionX;
+            this.velocity.x *= this.isGrounded(world) ? this.groundedFrictionX : this.frictionX;
         }
         this.velocity.y *= this.frictionY;
         this.velocity.y += this.gravity;
-        this.move(this.velocity, {
+        this.move(this.velocity, world, canvasIO, {
             collides: (obj) => obj !== this,
         });
         for (const modifier of this.modifiers) {
-            modifier.update(this, this.world);
+            modifier.update(this, world, canvasIO);
         }
     }
-    isGrounded() {
-        return this.collidingObjects("down", () => true).length !== 0;
+    isGrounded(world) {
+        return this.collidingObjects("down", world, () => true).length !== 0;
     }
     render() {
         return [new Renderable(this.display.bind(this), "tile-entity")];
@@ -62,7 +62,7 @@ export class ThrowableTileEntity extends RectangularCollideable {
         const center = this.hitbox.center();
         canvasIO.strokeCircle(center.x, center.y, WorldData.TILE_ACCENT_RADIUS - (WorldData.TILE_SIZE / 2 - WorldData.TILE_ACCENT_RADIUS));
     }
-    onCollision(collision) {
+    onCollision(collision, world, canvasIO) {
         if (collision.movingObject === this) {
             if (Directions.isVertical(collision.direction)) {
                 this.velocity.y = 0;
@@ -72,7 +72,7 @@ export class ThrowableTileEntity extends RectangularCollideable {
             }
         }
         for (const modifier of this.modifiers) {
-            modifier.onCollision(this, collision);
+            modifier.onCollision(this, collision, world, canvasIO);
         }
     }
     reset() {

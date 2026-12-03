@@ -1,9 +1,7 @@
 import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
 import { GateState } from "../level-generator/GateState.mjs";
-import { GraphicsUtils } from "../game-utilities/GraphicsUtils.mjs";
-import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
-import { RGB } from "../game-utilities/RGB.mjs";
 import { GameUtils } from "../game-utilities/GameUtils.mjs";
+import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
 export class WorldData {
     static TILE_SIZE = 50;
     static TILE_COLORS = {
@@ -14,15 +12,16 @@ export class WorldData {
     static TILE_ACCENT_RADIUS = WorldData.TILE_SIZE * 0.35;
     static TILE_ACCENT_INSET = WorldData.TILE_SIZE / 2 - WorldData.TILE_ACCENT_RADIUS;
     static TILE_ACCENT_THICKNESS = 2;
-    static TILE_PANEL_COLOR = new RGB(70, 70, 70);
-    static TILE_PANEL_THICKNESS = 1;
-    static TILE_PANEL_INNER_SIZE = 0.4;
-    static TILE_BLOCK_MIN_SIZE = 2;
-    static TILE_BLOCK_MAX_SIZE = 5;
     static TILE_GLOW_SIZE = 0;
     static TILE_GLOW_INTENSITY = 0.13;
-    static TILE_GLOW_COLOR = new RGB(255, 255, 255);
+    static TILE_GLOW_COLOR = {
+        red: 255,
+        green: 255,
+        blue: 255,
+    };
     static PLATFORM_THICKNESS = WorldData.TILE_SIZE * 0.1;
+    static SLOPES = ["slope-floor-right", "slope-floor-left", "slope-ceiling-right", "slope-ceiling-left"];
+    static STRING_TILE_TYPES = ["empty", "platform"];
     static CAMERA_SPEED = 100;
     static OVERLAY_FADE_SPEED = 0.02;
     static OVERLAY_INITIAL_OPACITY = 2;
@@ -68,21 +67,12 @@ export class PlayerData {
     static HITBOX_WIDTH = WorldData.TILE_SIZE * 0.4;
     static HITBOX_HEIGHT = WorldData.TILE_SIZE * 0.8;
     static CROUCHED_HITBOX_HEIGHT = WorldData.TILE_SIZE * 0.4;
-    static GRAVITY = 1.2;
+    static GRAVITY = 1;
     static GRAVITY_WHILE_JUMPING = 0.7;
     static HORIZONTAL_ACCELERATION = 0.7;
-    static JUMP_VELOCITY = 15;
-    static JUMP_X_VELOCITY = 1;
-    static WALL_JUMP_X_VELOCITY = 5;
-    static WALL_JUMP_FORCEMOVE_TIME = 9;
-    static WALL_JUMP_WALL_DIST = 12;
-    static REVERSE_JUMP_X_VELOCITY = 0;
+    static JUMP_VELOCITY = 14;
     static MAX_X_VELOCITY = 8;
-    static NOKEY_FRICTION_X = 0.7;
-    static BUFFER_FRAMES = 5;
-    static STORED_VELOCITY_FRAMES = 6;
-    static CORNER_CORRECTION_DIST = 12;
-    static OVERLIMIT_FRICTION_X = 0.1;
+    static FRICTION_X = 0.7;
     static COYOTE_FRAMES = 4;
     static INITIAL_HEALTH = 3;
     static INVULNERABIlITY_TIME = 30;
@@ -102,36 +92,12 @@ export class PlayerData {
     static EYE_RADIUS = 2;
     static GLOW_SIZE = 200;
     static GLOW_INTENSITY = 1 / 3;
-    static JUMP_PARTICLES = {
-        AMOUNT: 10,
-        SPAWN_RECT_WIDTH: 30,
-        MAX_SPEED: 0.5,
-        SETTINGS: {
-            shape: "circle",
-            color: new RGB(200, 200, 200),
-            size: 5,
-            sizeDecay: { min: 0.3, max: 0.5 },
-            opacity: 0.5,
-            opacityDecay: 0,
-        },
-    };
-    static JUMP_SQUISH_AMOUNT = 0.85;
-    static GROUND_SQUISH_AMOUNT = 1.2;
-    static SQUISH_RETURN_SPEED = 0.03;
     static DAMAGE_FLASH_TIME = 30;
     static DAMAGE_FLASH_COLOR = "rgb(255, 0, 0)";
     static DAMAGE_FLASH_OPACITY = 0.3;
     static DEATH_RESET_DELAY = 5;
     static FADE_DURATION = 30;
     static FADE_DELAY = 30;
-    static SMASH_DELAY = 2;
-    static SMASH_SPEED = 50;
-    static SMASH_PARTICLE_COLOR = "rgb(200, 200, 200)";
-    static SMASH_PARTICLE_WIDTH = 3;
-    static SMASH_PARTICLE_OPACITY = 0.3;
-    static SMASH_PARTICLE_OPACITY_DECAY = 1 / 30;
-    static ROLL_SPEED = 12;
-    static ROLL_DURATION = 15;
 }
 export class RoomData {
     static SIZE = 12;
@@ -180,17 +146,40 @@ export class GateData {
 export class LaserBlockData {
     /* Visual settings */
     static TILE_COLOR = "rgb(15, 15, 15)";
-    static LASER_COLOR = new RGB(0, 200, 0);
+    static LASER_COLOR = {
+        red: 0,
+        green: 200,
+        blue: 0,
+    };
     static LASER_THICKNESS = 3;
     static LASER_GLOW_SIZE = 60;
     static LASER_GLOW_INTENSITY = 0.5;
     static ACTIVATED_THICKNESS = 6;
     static ACTIVATED_GLOW_INTENSITY = 0.7;
     static ACTIVATED_GLOW_SIZE = 100;
-    static ACTIVATED_COLOR = new RGB(255, 255, 0);
+    static ACTIVATED_COLOR = {
+        red: 255,
+        green: 255,
+        blue: 0,
+    };
     static BARREL_COLOR = "rgb(50, 50, 50)";
     static BARREL_THICKNESS = WorldData.TILE_SIZE * 0.2;
     static BARREL_LENGTH = WorldData.TILE_SIZE * 0.4;
+    static FRAMES_PER_PARTICLE = 4;
+    static PARTICLE_INFO = {
+        color: {
+            red: 70,
+            green: 70,
+            blue: 70,
+        },
+        grayscaleColorVariance: 5,
+        size: 7,
+        opacityDecay: 1 / 120,
+        sizeDecay: 1 / 20,
+        glowIntensity: 1 / 8,
+        glowSize: 30,
+    };
+    static PARTICLE_SPEED = 0.1;
     /* Generation settings */
     static LASERS_PER_ROOM = 0.7;
     static SPAWN_EVENNESS = 9;
@@ -205,19 +194,18 @@ export class LaserBlockData {
 }
 export class LizardData {
     static SPEED = 3;
-    static HITBOX_WIDTH = GameUtils.round(WorldData.TILE_SIZE * 1 / 2, 2);
-    static LOOKAHEAD_DISTANCE = LizardData.HITBOX_WIDTH;
-    static LOOKAHEAD_WIDTH = LizardData.HITBOX_WIDTH;
+    static LOOKAHEAD_WIDTH = WorldData.TILE_SIZE * 0.8;
+    static LOOKAHEAD_DISTANCE = WorldData.TILE_SIZE * 1 / 2;
+    static HITBOX_WIDTH = WorldData.TILE_SIZE * 1 / 2;
     static FIRE_DURATION = 30;
     static PLAYER_DETECTION_WIDTH = WorldData.TILE_SIZE * 0.5;
     static TURN_DELAY = 7;
     static FIRE_PARTICLES = {
-        color: new RGB(255, 128, 0),
+        color: { red: 255, green: 128, blue: 0 },
         size: WorldData.TILE_SIZE * 0.2,
-        shape: "circle",
+        shape: 3,
         glowSize: 30,
         glowIntensity: 1 / 8,
-        sizeDecay: WorldData.TILE_SIZE * 0.2 / 20,
     };
     static FIRE = {
         maxHurtboxSize: 100,
@@ -247,10 +235,6 @@ export class LizardData {
     static HEAD_HEIGHT = WorldData.TILE_SIZE * 0.3;
     static HEAD_OFFSET = -WorldData.TILE_SIZE * 0.5;
     static MOUTH_LENGTH = WorldData.TILE_SIZE;
-    static TOOTH_WIDTH = WorldData.TILE_SIZE * 0.12;
-    static TOOTH_DEPTHS = [WorldData.TILE_SIZE * 0.15, WorldData.TILE_SIZE * 0.15, WorldData.TILE_SIZE * 0.08];
-    static TOOTH_DISTANCES_LEFT = [0.35, 0.65];
-    static TOOTH_DISTANCES_RIGHT = [0.15, 0.45, 0.8];
     static MOUTH_SPEED_OPENING = 2;
     static MOUTH_SPEED_CLOSING = 3;
     static MAX_MOUTH_ANGLE = 15;
@@ -261,13 +245,33 @@ export class LizardData {
     static HEAD_ROTATION_SPEED = 0.2;
     static LIGHT_SIZE = 100;
     static LIGHT_INTENSITY = 0.3;
-    static GLOW_COLOR = new RGB(255, 128, 0);
+    static GLOW_COLOR = {
+        red: 255,
+        green: 128,
+        blue: 0,
+    };
     static LIZARDS_PER_ROOM = 0.6;
     static MIN_LENGTH = 2;
     static MAX_LENGTH = 7;
     static SPAWN_EVENNESS = 7; // higher number = more evenly distributed
     static MIN_PLAYER_SPAWN_DISTANCE = 600;
-    static DEATH_PARTICLE_SIZE = 50;
+    static DAMAGE_PARTICLES = {
+        VELOCITY: {
+            X: 0.5,
+            Y: {
+                MIN: -0.5,
+                MAX: 0,
+            },
+        },
+        SETTINGS: {
+            color: { red: 0, green: 0, blue: 0 },
+            size: Infinity,
+            gravity: PlayerData.GRAVITY / 4,
+            opacityDecay: 0.05,
+            rotation: 0,
+            rotationalVelocity: { min: -0.01, max: 0.01 },
+        },
+    };
 }
 export class BackgroundData {
     static BACKGROUND_COLOR = "rgb(30, 30, 30)";
@@ -305,7 +309,11 @@ export class SpikeballData {
     static SPIKE_LENGTH = 20;
     static INNER_LENGTH = 5;
     static COLOR = "rgb(0, 0, 0)";
-    static ACCENT_COLOR = new RGB(255, 255, 0);
+    static ACCENT_COLOR = {
+        red: 255,
+        green: 255,
+        blue: 0,
+    };
     static GLOW_SIZE = 75;
     static GLOW_INTENSITY = 0.4;
     static GLOW_FADE_TIME = 20;
@@ -314,7 +322,6 @@ export class SpikeballData {
     static HURTBOX_SIZE = WorldData.TILE_SIZE * 1.8;
     static TELEGRAPH_DELAY = 33;
     static ATTACK_DURATION = 20;
-    static CORNER_BOUNCE_DIST = 3;
     static TELEGRAPH_RADIUS = SpikeballData.HURTBOX_SIZE / 2;
     static TELEGRAPH_THICKNESS = 20;
     static NUM_ELECTRIC_ARCS = 3;
@@ -326,7 +333,7 @@ export class SpikeballData {
     static SHATTER_PARTICLE_SPEED = 3;
     static SHATTER_ANGLE_EVENNESS = 10;
     static SHATTER_PARTICLE_SETTINGS = {
-        color: new RGB(0, 0, 0),
+        color: { red: 0, green: 0, blue: 0 },
         size: 1,
         opacityDecay: 1 / 15,
         rotationalVelocity: { min: -0.1, max: 0.1 },
@@ -367,7 +374,7 @@ export class SpikeballBlockData {
     static PARTICLE_MIN_VELOCITY = 4.5;
     static PARTICLE_MAX_VELOCITY = 5;
     static PARTICLE_SETTINGS = {
-        color: new RGB(100, 100, 100),
+        color: { red: 100, green: 100, blue: 100 },
         size: { min: 5, max: 10 },
         grayscaleColorVariance: 25,
         sizeDecay: 0.3,
@@ -384,7 +391,7 @@ export class PortalData {
     static LINE_SPEED = 2;
     static FRAMES_PER_LINE = 2;
     static PARTICLE_SETTINGS = {
-        color: new RGB(50, 200, 255),
+        color: { red: 50, green: 200, blue: 255 },
         size: { min: 0.4 * WorldData.TILE_SIZE, max: 0.6 * WorldData.TILE_SIZE },
         shape: 2,
         solid: false,
@@ -406,8 +413,6 @@ export class SpiderData {
     static LEG_UPDATE_SPEED = 2 * SpiderData.LEG_SPEED;
     static MAX_BASEPOINT_DISTANCE = 60;
     static MAX_DISTANCE_PER_MOVE = 3;
-    static SKITTER_START_DISTANCE = 100;
-    static SKITTER_END_DISTANCE = 200;
     static LEG_1 = {
         LENGTH: 30,
         ATTACHMENT: new Vector(13, 17),
@@ -420,7 +425,6 @@ export class SpiderData {
         MIN_DISTANCE: 40,
         MAX_DISTANCE: 70,
     };
-    static LEG_OFFSCREEN_DISTANCE = 100;
     static NUM_EYES = 3;
     static EYE_DISTANCE = 8;
     static EYE_SIZE = 5;
@@ -440,28 +444,24 @@ export class SpiderData {
     static GLOW_INTENSITY = 0.4;
     static UNLIT_GLOW_INTENSITY = 0.1;
     static SHOT_DELAY = 75;
-    static GLOW_COLOR = new RGB(255, 128, 0);
+    static GLOW_COLOR = {
+        red: 255,
+        green: 128,
+        blue: 0,
+    };
     static PROJECTILE_PARTICLE_SETTINGS = {
-        color: new RGB(255, 128, 0),
-        size: 10,
-        shape: "circle",
+        color: { red: 255, green: 128, blue: 0 },
+        size: { min: 15, max: 20 },
+        shape: 3,
         glowSize: 30,
         glowIntensity: 1 / 8,
         sizeDecay: 0.2,
-        grayscaleColorVariance: 10,
     };
     static PROJECTILE_SPEED = 5.5;
     static PROJECTILE_ACCELERATION = 0.07;
     static RECHARGE_TIME = 60 * 3;
     static SPIDERS_PER_ROOM = 0.5;
     static SPAWN_EVENNESS = 4;
-    static BOUNDING_BOX_SIZE = 150;
-}
-export class FireballData {
-    static GLOW_SIZE = 150;
-    static GLOW_INTENSITY = 0.4;
-    static GLOW_COLOR = new RGB(255, 150, 50);
-    static PARTICLE_AREA = 5;
 }
 export class ItemData {
     static DOWN_THROW_VELOCITY = new Vector(0, 5);
@@ -469,10 +469,8 @@ export class ItemData {
     static FRICTION_X = 0.95;
     static GROUNDED_FRICTION_X = 0.75;
     static THROW_OFFSET = 5;
-    static THROW_RECOIL = 4;
     static PICKUP_DISTANCE = 10;
     static THROW_CORRECTION = 20;
-    static THROW_OFFSET_Y = -6;
     static BLOCK = {
         BLOCKS_PER_ROOM: 0.3,
         BLOCKS_SPAWN_EVENNESS: 4,
@@ -497,7 +495,7 @@ export class PhysicsData {
 }
 export class HealthPickupData {
     static SIZE = WorldData.TILE_SIZE;
-    static IMAGE = GraphicsUtils.loadImage("graphics/health-pickup.png", WorldData.TILE_SIZE, WorldData.TILE_SIZE);
+    static IMAGE = GameUtils.loadImage("graphics/health-pickup.png", WorldData.TILE_SIZE, WorldData.TILE_SIZE);
     static HITBOX_RADIUS = 10;
 }
 export class TallCreatureData {
@@ -517,7 +515,11 @@ export class TallCreatureData {
     static LEG_UPDATE_SPEED = 10;
     static MAX_LEG_OFFSET = 5;
     static MAX_STEP_SIZE = 1.1 * WorldData.TILE_SIZE;
-    static EYE_COLOR = new RGB(255, 0, 0);
+    static EYE_COLOR = {
+        red: 255,
+        green: 0,
+        blue: 0,
+    };
     static EYE_RADIUS = 5;
     static EYE_SPACING = 20;
     static GLOW_SIZE = 100;
@@ -541,18 +543,16 @@ export class TeleportingCreatureData {
         hurtboxSpeed: 5,
         particlesPerFrame: 2,
         particleSettings: {
-            color: new RGB(255, 128, 0),
+            color: { red: 255, green: 128, blue: 0 },
             size: WorldData.TILE_SIZE * 0.2,
-            shape: "circle",
+            shape: 3,
             glowSize: 30,
             glowIntensity: 1 / 8,
             opacityDecay: 1 / 30,
-            sizeDecay: (WorldData.TILE_SIZE * 0.2 / 20) * 0.8,
         },
         particleSpeed: 6,
         particleSpeedVariance: 2,
         particleCrossSpeedVariance: 1,
-        decayRate: 0.9,
     };
     static CREATURES_PER_ROOM = 1.0; // 1.3 is pretty difficult
     static SPAWN_EVENNESS = 3;
@@ -563,7 +563,7 @@ export class TeleportingCreatureData {
         COLOR: "black",
         BODY_SIZE: 30,
         BODY_OFFSET_Y: -5,
-        EYE_COLOR: new RGB(255, 128, 0),
+        EYE_COLOR: { red: 255, green: 128, blue: 0 },
         UNLIT_EYE_COLOR: "rgb(100, 100, 100)",
         EYE_SIZE: WorldData.TILE_SIZE * 0.1,
         GLOW_SIZE: 100,
@@ -604,61 +604,12 @@ export class WorldUIData {
 }
 export class StartScreenData {
     static BACKGROUND_COLOR = "rgb(30, 30, 30)";
-    static TITLE_FONT = "45px monospace";
+    static TITLE_FONT = "100px monospace";
     static TITLE_COLOR = "white";
     static TITLE_TEXT = "Arachnomechanica";
-    static TITLE_Y = 0.2;
-    static INSTRUCTIONS_FONT = "18px monospace";
+    static INSTRUCTIONS_FONT = "30px monospace";
     static INSTRUCTIONS_COLOR = "white";
     static INSTRUCTIONS_TEXT = "Press any key to start";
-    static INSTRUCTIONS_Y = 0.3;
     static TIME_BEFORE_CONTINUE = 30;
-}
-export class FirespawnerData {
-    static PARTICLE_DECAY = 0.9;
-}
-export class ChainData {
-    static COLOR = "rgb(0, 0, 0)";
-    static LINE_WIDTH = 7;
-    /* For chains to look nice, THIN_SEGMENT_LENGTH + THICK_SEGMENT_LENGTH should be a divisor of TILE_SIZE. */
-    static NUM_SEGMENTS = 2;
-    static THIN_SEGMENT_LENGTH = (WorldData.TILE_SIZE / ChainData.NUM_SEGMENTS) * 0.7;
-    static THICK_SEGMENT_LENGTH = (WorldData.TILE_SIZE / ChainData.NUM_SEGMENTS) - ChainData.THIN_SEGMENT_LENGTH;
-    static END_GLOW_RADIUS = 60;
-    static END_GLOW_INTENSITY = 0.7;
-    static END_GLOW_COLOR = new RGB(50, 170, 255);
-    static END_GLOW_OFFSET_Y = 2;
-    static END_WIDTH = 35;
-    static END_HEIGHT = 23;
-    static END_OFFSET_Y = 10;
-    static END_IMAGE = GraphicsUtils.loadImage("graphics/chain-end.png", ChainData.END_WIDTH, ChainData.END_HEIGHT);
-    static CLIMB_SPEED = 7;
-    static CLIMB_WIDTH = 30;
-    static SNAP_SPEED = 7;
-}
-export class DeathParticleData {
-    static VELOCITY = 8;
-    static INITIAL_SCALE = 1.05;
-    static SCALE_DECAY = 0.008;
-    static SCALE_ACCELERATION = 0.0005;
-    static ROTATION_AMOUNT = 0.05;
-    static GRAVITY = 0.4;
-    static MOVEMENT_START_TIME = 8;
-    static FLASHING = {
-        DURATION: 12,
-        PAUSE: 5,
-        COUNT: 1,
-    };
-}
-export class EnemyData {
-    static STUN_TIME = 45;
-    static FLASH_TIME = 12;
-    static FLASH_ROTATION_RAD = -Math.PI * 0.05;
-    static FLASH_SCALE = 1.1;
-}
-export class DoubleJumpOrbData {
-    static RADIUS = WorldData.TILE_SIZE * 0.55;
-    static VELOCITY = 16;
-    static FLASH_DURATION = 15;
 }
 //# sourceMappingURL=GameData.mjs.map

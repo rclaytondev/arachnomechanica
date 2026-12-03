@@ -6,6 +6,12 @@ export class EmptyTile extends Tile {
     static EMPTY = new EmptyTile();
     render() { return []; }
     display() { }
+    copy() {
+        return this;
+    }
+    equals(tile) {
+        return tile instanceof EmptyTile;
+    }
     reflect() {
         return this;
     }

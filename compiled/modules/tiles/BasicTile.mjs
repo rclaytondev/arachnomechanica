@@ -1,11 +1,17 @@
 import { WorldData } from "../constants/GameData.mjs";
-import { GeomUtils } from "../game-utilities/GeomUtils.mjs";
+import { GameUtils } from "../game-utilities/GameUtils.mjs";
 import { Octants } from "../game-utilities/Octant.mjs";
-import { Tiles } from "../game-engine/world/Tiles.mjs";
+import { Tiles } from "../world/Tiles.mjs";
 import { Tile } from "./Tile.mjs";
 export class BasicTile extends Tile {
+    copy() {
+        return this;
+    }
     reflect() {
         return this;
+    }
+    equals(tile) {
+        return tile instanceof BasicTile;
     }
     contains(point, tilePosition) {
         const square = Tiles.getTileSquare(tilePosition);
@@ -20,17 +26,17 @@ export class BasicTile extends Tile {
     }
     intersects(rect, tilePosition) {
         const tileSquare = Tiles.getTileSquare(tilePosition);
-        return rect.interiorIntersects(tileSquare);
+        return rect.intersects(tileSquare);
     }
     addToPath(position, canvasIO) {
         canvasIO.ctx.rect(position.x * WorldData.TILE_SIZE - 1, position.y * WorldData.TILE_SIZE - 1, WorldData.TILE_SIZE + 2, WorldData.TILE_SIZE + 2);
     }
     rayIntersectionDistance(tilePosition, rayStart, rayDirection) {
-        return GeomUtils.rayIntersectsRectangle(rayStart, rayDirection, Tiles.getTileSquare(tilePosition));
+        return GameUtils.rayIntersectsRectangle(rayStart, rayDirection, Tiles.getTileSquare(tilePosition));
     }
     rectIntersectionDistance(tilePosition, rect, direction) {
         const tileSquare = Tiles.getTileSquare(tilePosition);
-        return GeomUtils.rectIntersectionDistance(rect, direction, tileSquare);
+        return GameUtils.rectIntersectionDistance(rect, direction, tileSquare);
     }
     blocksMovement(tilePosition, collideable, direction, hitboxes, newHitboxes) {
         const tileSquare = Tiles.getTileSquare(tilePosition);

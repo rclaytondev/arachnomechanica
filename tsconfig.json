@@ -3,17 +3,15 @@
 		"target": "es2022",
 		"outDir": "compiled",
 
-		"module": "nodenext",
+		"module": "es2022",
 		"sourceMap": true,
-		"moduleResolution": "nodenext",
+		"moduleResolution": "node",
 
 		"strict": true,
 		"noImplicitAny": true,
 		"noImplicitReturns": true,
 		"strictNullChecks": true,
-		"allowSyntheticDefaultImports": true,
-
-		"types": ["mocha"]
+		"allowSyntheticDefaultImports": true
 	},
 
 	"include": ["modules", "utils-ts"],

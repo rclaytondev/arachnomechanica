@@ -1,58 +1,29 @@
 import { CanvasIO } from "../../utils-ts/modules/CanvasIO.mjs";
 import { PlayerData, StartScreenData, WorldUIData } from "../constants/GameData.mjs";
-import { InputUtils } from "../game-utilities/InputUtils.mjs";
-import { OverlayText } from "../game-engine/visual-effects/OverlayText.mjs";
-import { ScreenFade } from "../game-engine/visual-effects/ScreenFade.mjs";
+import { GameUtils } from "../game-utilities/GameUtils.mjs";
+import { OverlayText } from "../game-utilities/visual-effects/OverlayText.mjs";
+import { ScreenFade } from "../game-utilities/visual-effects/ScreenFade.mjs";
 import { Main } from "../Main.mjs";
-import { Renderable, Renderer } from "../game-engine/world/Renderer.mjs";
-import { World } from "../game-engine/world/World.mjs";
-import { WorldData } from "../constants/GameData.mjs";
-import { START_SCREEN_BACKGROUND } from "../constants/StartScreenBackground.mjs";
-import { WorldScreen } from "./WorldScreen.mjs";
-import { Camera } from "../game-engine/world/Camera.mjs";
-import { Vector } from "../../utils-ts/modules/geometry/Vector.mjs";
+import { Renderable, Renderer } from "../world/Renderer.mjs";
+import { World } from "../world/World.mjs";
+import { WorldScreen } from "../world/WorldScreen.mjs";
 
 export class StartScreen {
 	timeInScreen: number = 0;
-	startedTransitioning: boolean = false;
-	backgroundWorld: World;
-	camera: Camera;
-
-	constructor(canvasIO: CanvasIO) {
-		this.backgroundWorld = new World(false, canvasIO);
-		this.backgroundWorld.entities.delete(this.backgroundWorld.player);
-		const OFFSCREEN_TILES = 30;
-		const worldPart = (
-			START_SCREEN_BACKGROUND
-			.extend("right", OFFSCREEN_TILES)
-			.extend("left", OFFSCREEN_TILES)
-			.extend("up", OFFSCREEN_TILES)
-			.extend("down", OFFSCREEN_TILES)
-		);
-		worldPart.add(this.backgroundWorld, new Vector(0, 0));
-		this.backgroundWorld.tilePanels.partition(this.backgroundWorld.tiles, null);
-
-		const cameraPosition = START_SCREEN_BACKGROUND.tiles.boundingBox().center().multiply(WorldData.TILE_SIZE);
-		this.camera = new Camera(cameraPosition, canvasIO);
-	}
 
 	display(canvasIO: CanvasIO) {
+		canvasIO.fillCanvas(StartScreenData.BACKGROUND_COLOR);
 		canvasIO.ctx.font = StartScreenData.TITLE_FONT;
 		canvasIO.ctx.fillStyle = StartScreenData.TITLE_COLOR;
 		canvasIO.ctx.textAlign = "center";
-		canvasIO.ctx.fillText(StartScreenData.TITLE_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height * StartScreenData.TITLE_Y);
+		canvasIO.ctx.fillText(StartScreenData.TITLE_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height / 4);
 
 		canvasIO.ctx.font = StartScreenData.INSTRUCTIONS_FONT;
 		canvasIO.ctx.fillStyle = StartScreenData.INSTRUCTIONS_COLOR;
 		canvasIO.ctx.textAlign = "center";
-		canvasIO.ctx.fillText(StartScreenData.INSTRUCTIONS_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height * StartScreenData.INSTRUCTIONS_Y);
+		canvasIO.ctx.fillText(StartScreenData.INSTRUCTIONS_TEXT, canvasIO.canvas.width / 2, canvasIO.canvas.height * 3/4);
 	}
 	render(canvasIO: CanvasIO, renderer: Renderer) {
-		renderer.renderables.push(new Renderable(
-			() => canvasIO.fillCanvas(StartScreenData.BACKGROUND_COLOR),
-			"backgrounds",
-		));
-		this.backgroundWorld.render(canvasIO, this.camera, renderer);
 		renderer.renderables.push(new Renderable(
 			() => this.display(canvasIO),
 			"start-screen-ui",
@@ -60,22 +31,22 @@ export class StartScreen {
 	}
 
 	update(canvasIO: CanvasIO) {
-		this.backgroundWorld.update(canvasIO, this.camera);
 		this.timeInScreen ++;
+		const transitioning = false; // TODO
 		if(
 			this.timeInScreen > StartScreenData.TIME_BEFORE_CONTINUE
-			&& InputUtils.startedPressingKey(canvasIO)
-			&& !this.startedTransitioning
+			&& GameUtils.startedPressingKey(canvasIO)
+			&& !transitioning
 		) {
-			this.beginTransition(canvasIO);
+			this.beginTransition();
 		}
 	}
 
-	beginTransition(canvasIO: CanvasIO) {
-		this.startedTransitioning = true;
+	beginTransition() {
 		const fadeOut = new ScreenFade(PlayerData.FADE_DURATION, 0, 1, "black", "transition-fade-out");
 		const pause = new ScreenFade(PlayerData.FADE_DELAY, 1, 1, "black", "transition-pause", () => {
-			const worldScreen = new WorldScreen(new World(true, canvasIO), canvasIO);
+			const worldScreen = new WorldScreen(new World(true));
+			worldScreen.resetWorld();
 			Main.screen = worldScreen;
 
 			worldScreen.visualEffects.effectsList.add(new OverlayText(

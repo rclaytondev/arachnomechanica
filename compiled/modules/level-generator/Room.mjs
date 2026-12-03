@@ -3,18 +3,16 @@ import { Grid } from "../../utils-ts/modules/Grid.mjs";
 import { RoomData } from "../constants/GameData.mjs";
 import { GateState } from "./GateState.mjs";
 import { Gate } from "../entities/Gate.mjs";
+import { Portal } from "../entities/Portal.mjs";
 import { TowerTile } from "../tiles/TowerTile.mjs";
 import { Rooms, ROOMS } from "../constants/Rooms.mjs";
+import { SpawnPoint } from "../entities/SpawnPoint.mjs";
+import { HealthPickup } from "../entities/HealthPickup.mjs";
 import { GenUtils } from "../../utils-ts/modules/core-extensions/GenUtils.mjs";
 import { LoadingManager } from "../app-entry-points/LoadingManager.mjs";
 import { WorldPart } from "../world-generator/WorldPart.mjs";
-import { Tiles } from "../game-engine/world/Tiles.mjs";
-import { PortalSpawner } from "./room-entities/PortalSpawner.mjs";
-import { HealthPickupSpawner } from "./room-entities/HealthPickupSpawner.mjs";
-import { SpawnPointSpawner } from "./room-entities/SpawnPointSpawner.mjs";
-import { EmptyTile } from "../tiles/EmptyTile.mjs";
-import { TowerSlope } from "../tiles/TowerSlope.mjs";
-// export type RoomTile = EmptyTile | Platform | BasicTile | SlopeTile;
+import { Tiles } from "../world/Tiles.mjs";
+import { Entities } from "../world/Entities.mjs";
 export class Room {
     originalName;
     name;
@@ -22,48 +20,36 @@ export class Room {
     exitTiles;
     traversability;
     worldPart;
-    disallowedEntities;
     static parseExitTiles(exitTilesData) {
         const exitTiles = new Grid("none");
         for (const { x, y, direction } of exitTilesData) {
-            if (x < 0 || y < 0 || x >= RoomData.SIZE || y >= RoomData.SIZE) {
-                // eslint-disable-next-line no-console
-                console.warn("Found out-of-bounds exit tile while parsing room");
-            }
             exitTiles.set(x, y, direction);
         }
         return exitTiles;
     }
-    static parse(name, tilesData, exitTilesData, entitiesData = [], canSpawnWithExits, traversabilityData, disallowedEntities = []) {
+    static parse(name, tilesData, exitTilesData, entitiesData = [], canSpawnWithExits, traversabilityData) {
         const worldPart = WorldPart.parse(tilesData, entitiesData);
-        for (const { x, y } of worldPart.tiles.positions()) {
-            if (x < 0 || y < 0 || x >= RoomData.SIZE || y >= RoomData.SIZE) {
-                // eslint-disable-next-line no-console
-                console.warn("Found out-of-bounds tile while parsing room");
-            }
-        }
         const exitTiles = Room.parseExitTiles(exitTilesData);
         const traversability = GateState.deduplicateTraversability(traversabilityData ?? RoomData.NO_GATE_TRAVERSABILITY);
-        return new Room(name, name, worldPart, exitTiles, canSpawnWithExits, traversability, disallowedEntities);
+        return new Room(name, name, worldPart, exitTiles, canSpawnWithExits, traversability);
     }
-    constructor(name, originalName, worldPart, exitTiles, canSpawnWithExits, traversability, disallowedEntities) {
+    constructor(name, originalName, worldPart, exitTiles, canSpawnWithExits, traversability) {
         this.name = name;
         this.originalName = originalName;
         this.worldPart = worldPart;
         this.exitTiles = exitTiles;
         this.canSpawnWithExits = canSpawnWithExits;
         this.traversability = traversability;
-        this.disallowedEntities = disallowedEntities;
     }
     hasPortal() {
-        return [...this.worldPart.entities].some(e => e instanceof PortalSpawner);
+        return [...this.worldPart.entities].some(e => e instanceof Portal);
     }
     add(tileOffset, world, exits) {
         this.worldPart.add(world, tileOffset);
         for (const [direction, position] of this.exitTiles.entries()) {
             if (direction !== "none" && !exits.has(direction)) {
                 world.addOriginalTile(position.add(tileOffset), TowerTile.TOWER_TILE);
-                Gate.deleteGateAt(position.add(tileOffset), world.entities);
+                Gate.deleteGateAt(position.add(tileOffset), world);
             }
         }
     }
@@ -71,7 +57,7 @@ export class Room {
         return [...this.exitTiles.positions()].filter(p => this.exitTiles.get(p) === direction).map(p => p[coordinate]);
     }
     reflect() {
-        const entities = this.worldPart.entities.map(e => e.reflect());
+        const entities = new Entities([...this.worldPart.entities].map(e => e.reflect()));
         const tiles = new Tiles();
         for (const [tile, position] of this.worldPart.tiles.entries()) {
             const reflectedX = RoomData.SIZE - position.x - 1; // REFACTOR: extract method Grid.reflectX
@@ -92,13 +78,13 @@ export class Room {
             start: new GateState(null, Directions.reflectX[start.exit], start.toggled),
             end: new GateState(null, Directions.reflectX[end.exit], end.toggled),
         }));
-        return new Room(reflectedName, this.name, worldPart, exitTiles, canSpawnWithExits, traversability, this.disallowedEntities);
+        return new Room(this.name, reflectedName, worldPart, exitTiles, canSpawnWithExits, traversability);
     }
     copy() {
-        return new Room(this.name, this.originalName, new WorldPart(this.worldPart.tiles.copy(), this.worldPart.entities), this.exitTiles.map(v => v), this.canSpawnWithExits, this.traversability.map(({ start, end }) => ({ start: start.copy(), end: end.copy() })), this.disallowedEntities);
+        return new Room(this.name, this.originalName, new WorldPart(this.worldPart.tiles.copy(), new Entities([...this.worldPart.entities].map(e => e.copy()))), this.exitTiles.map(v => v), this.canSpawnWithExits, this.traversability.map(({ start, end }) => ({ start: start.copy(), end: end.copy() })));
     }
     equals(room) {
-        return this.worldPart.tiles.equals(room.worldPart.tiles);
+        return this.worldPart.tiles.equals(room.worldPart.tiles, (t1, t2) => t1.equals(t2));
     }
     toggleGates() {
         const copy = this.copy();
@@ -115,7 +101,7 @@ export class Room {
         return copy;
     }
     isOrdinaryRoom() {
-        return ![...this.worldPart.entities].some(e => e instanceof PortalSpawner || e instanceof HealthPickupSpawner || e instanceof SpawnPointSpawner);
+        return ![...this.worldPart.entities].some(e => e instanceof Portal || e instanceof HealthPickup || e instanceof SpawnPoint);
     }
     static gatelessPath(exit1, exit2) {
         return [
@@ -199,37 +185,6 @@ export class Room {
                     ROOMS.push(variant);
                 }
             }
-        }
-    }
-    lastEmptyInRow(row) {
-        for (let x = RoomData.SIZE - 1; x >= 0; x--) {
-            if (this.worldPart.tiles.get(x, row) === EmptyTile.EMPTY) {
-                return x;
-            }
-        }
-        return null;
-    }
-    firstEmptyInRow(row) {
-        for (let x = 0; x < RoomData.SIZE; x++) {
-            if (this.worldPart.tiles.get(x, row) === EmptyTile.EMPTY) {
-                return x;
-            }
-        }
-        return null;
-    }
-    addSlopesBottom(roomBelow, position, world) {
-        const firstEmptyBottom = this.firstEmptyInRow(RoomData.SIZE - 1);
-        const lastEmptyBottom = this.lastEmptyInRow(RoomData.SIZE - 1);
-        const firstEmptyNext = roomBelow.firstEmptyInRow(0);
-        const lastEmptyNext = roomBelow.lastEmptyInRow(0);
-        if (firstEmptyBottom == null || lastEmptyBottom == null || firstEmptyNext == null || lastEmptyNext == null) {
-            return;
-        }
-        if (firstEmptyBottom < firstEmptyNext) {
-            world.addOriginalTile(position.add(firstEmptyBottom, RoomData.SIZE - 1), TowerSlope.SLOPE_UP_RIGHT);
-        }
-        if (lastEmptyBottom > lastEmptyNext) {
-            world.addOriginalTile(position.add(lastEmptyBottom, RoomData.SIZE - 1), TowerSlope.SLOPE_UP_LEFT);
         }
     }
 }

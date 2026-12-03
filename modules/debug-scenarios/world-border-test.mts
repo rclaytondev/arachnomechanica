@@ -1,12 +1,10 @@
 import { Rectangle } from "../../utils-ts/modules/geometry/Rectangle.mjs";
-import { WorldBorder } from "../entities/special/WorldBorder.mjs";
-import { TestScenario } from "../dev/TestScenario.mjs";
-import { World } from "../game-engine/world/World.mjs";
+import { WorldBorder } from "../entities/WorldBorder.mjs";
+import { Main } from "../Main.mjs";
+import { World } from "../world/World.mjs";
+import { WorldScreen } from "../world/WorldScreen.mjs";
 
-export const worldBorderScenario = new TestScenario("world-border-scenario", () => {
-	const world = new World(false);
-	world.entities.add(new WorldBorder(Rectangle.fromBounds(-Infinity, Infinity, 0, 100), world));
+const world = new World(false);
+world.entities.add(new WorldBorder(Rectangle.fromBounds(-Infinity, Infinity, 0, 100)));
 
-	return [world];
-});
-
+Main.screen = new WorldScreen(world);

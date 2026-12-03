@@ -6,16 +6,13 @@ export const RENDERING_ORDER = [
 	"camera-translation",
 
 	"glow",
-	"background-entity",
 	"player",
 	"particle",
 
 	"entity",
 	"tile",
-	"tile-panel",
 	"tile-accent",
 	"tile-entity",
-	"death-particle",
 
 	"telegraph",
 	"hitbox",

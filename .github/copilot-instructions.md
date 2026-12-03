@@ -1,4 +1,0 @@
-- **New functions**: when creating a new file for code, functions should be placed within a class instead of in the global scope (so `export class Foo { ... `, not `export function myFunction`).
-- **Drawing shapes**: graphics should use either SVGs or the JavaScript Canvas library. When drawing shapes using the canvas library, the custom `CanvasIO` library should be used when possible; however, translations/rotations/scaling, along with `save` and `restore`, should still use the native canvas library methods.
-- **Constants**: colors, sizes, and other similar constants should be stored inside the appropriate class inside `GameData.mts` instead of being hard-coded. Constants from `GameData` should not be aliased inside other functions (so no `const tileSize = WorldData.TILE_SIZE;`)
-- **Optional arguments**: instead of using optional arguments, use a parameter whose type can be null.
