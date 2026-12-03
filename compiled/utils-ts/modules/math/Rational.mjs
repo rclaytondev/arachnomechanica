@@ -15,8 +15,8 @@ export class Rational {
         }
         else {
             const gcd = MathUtils.gcd(numerator, denominator);
-            this.numerator = Math.sign(denominator) * numerator / gcd;
-            this.denominator = Math.abs(denominator / gcd);
+            this.numerator = numerator / gcd;
+            this.denominator = denominator / gcd;
         }
     }
     equals(rational) {
@@ -25,14 +25,8 @@ export class Rational {
     add(rational) {
         return new Rational(this.numerator * rational.denominator + this.denominator * rational.numerator, this.denominator * rational.denominator);
     }
-    addInteger(int) {
-        return new Rational(this.numerator + this.denominator * int, this.denominator);
-    }
     multiply(rational) {
         return new Rational(this.numerator * rational.numerator, this.denominator * rational.denominator);
-    }
-    squared() {
-        return this.multiply(this);
     }
     opposite() {
         return new Rational(-this.numerator, this.denominator);
@@ -82,18 +76,6 @@ export class Rational {
     }
     isLessThanOrEqualTo(rational) {
         return this.compare(rational) <= 0;
-    }
-    isInteger() {
-        return this.numerator % this.denominator === 0;
-    }
-    toInteger() {
-        if (!this.isInteger()) {
-            throw new Error(`Called toInteger on a rational (${this}) that was not an integer.`);
-        }
-        return this.numerator / this.denominator;
-    }
-    floor() {
-        return Math.floor(this.numerator / this.denominator);
     }
     static parse(str) {
         const [[_, numeratorString, denominatorString]] = str.matchAll(/^(-?\d+)\/(-?\d+)$/g);
